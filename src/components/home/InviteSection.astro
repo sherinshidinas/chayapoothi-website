@@ -1,90 +1,124 @@
 ---
-import { Image } from 'astro:assets';
 import InviteStarter from '../invite/InviteStarter';
-import { home, invitePage, photos } from '../../data/content';
+import { home, invitePage } from '../../data/content';
+import { getEvents } from '../../lib/events';
+
+const { past } = getEvents();
+const been = past.length ? past.map((e) => e.name).join(', ') : null;
 ---
 
-<section id="invite" class="invite" aria-labelledby="invite-title">
-  <div class="invite__head">
-    <div class="invite__text">
-      <h2 id="invite-title" class="font-display">{home.inviteTitle[0]}<br class="br" /> {home.inviteTitle[1]}</h2>
-      <p>{home.inviteText}</p>
+<!-- Invite: a deep aubergine room with one big sentence to finish. It flows straight into the footer. -->
+<section id="invite" class="invite section surface-aubergine on-dark" aria-labelledby="invite-title">
+  <svg class="invite__arch" viewBox="0 0 400 520" aria-hidden="true" focusable="false">
+    <path d="M10 520V200a190 190 0 0 1 380 0v320" fill="none" stroke="currentColor" stroke-width="1" />
+    <path d="M40 520V206a160 160 0 0 1 320 0v314" fill="none" stroke="currentColor" stroke-width="0.6" />
+  </svg>
+
+  <div class="wrap invite__inner">
+    <div class="invite__head">
+      <p class="kicker">{home.invite.eyebrow}</p>
+      <h2 id="invite-title" class="t-h1 invite__title" data-split set:html={home.invite.title} />
+      <p class="t-lead invite__intro" data-reveal>{home.invite.intro}</p>
     </div>
-    <Image
-      src={photos.teamServing.src}
-      alt={photos.teamServing.alt}
-      widths={[340, 480, 960]}
-      sizes="(min-width: 1200px) 34vw, 340px"
-      class="invite__photo"
-      data-invite-photo
-    />
+
+    <div class="invite__starter" data-reveal>
+      <InviteStarter client:visible eventTypes={[...invitePage.eventTypes]} />
+    </div>
+
+    <dl class="invite__facts" data-reveal="stagger">
+      <div>
+        <dt class="t-label">What we bring</dt>
+        <dd>{invitePage.facts.bring}</dd>
+      </div>
+      <div>
+        <dt class="t-label">Good for</dt>
+        <dd>{home.invite.goodFor}</dd>
+      </div>
+      {
+        been && (
+          <div>
+            <dt class="t-label">Where we’ve been</dt>
+            <dd>{been}</dd>
+          </div>
+        )
+      }
+    </dl>
   </div>
-  <InviteStarter client:visible eventTypes={[...invitePage.eventTypes]} />
 </section>
 
 <style>
-  .invite { position: relative; background: var(--color-milktea); color: var(--color-board); padding: 46px 20px; }
-  h2 { font-size: 50px; line-height: 1; letter-spacing: -0.025em; }
-  .br { display: none; }
-  .invite__text p { margin: 20px 0 0; }
-  .invite__photo { display: none; }
+  .invite {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(ellipse 60% 70% at 85% 10%, rgba(122, 31, 61, 0.55), transparent 70%),
+      var(--grain-dark),
+      var(--color-board);
+  }
+  .invite__arch {
+    position: absolute; right: -12%; top: 40px; width: min(72vw, 520px); height: auto;
+    color: var(--color-copper); opacity: 0.22; pointer-events: none;
+  }
+  .invite__inner { position: relative; }
+  .invite__head { max-width: 760px; }
+  .invite__title { margin-top: 18px; color: var(--color-steam); }
+  .invite__intro { margin-top: 18px; max-width: 32em; color: rgba(240, 228, 224, 0.78); }
 
-  .invite :global(.starter) {
-    margin-top: 24px; display: flex; flex-direction: column; gap: 8px;
-    font-family: var(--font-serif); font-size: 30px; line-height: 1.2; letter-spacing: -0.015em;
+  .invite__starter { margin-top: 48px; }
+
+  /* The sentence. Phone: stacked label + field; tablet and up: one flowing line. */
+  .invite :global(.starter) { display: flex; flex-direction: column; gap: 22px; }
+  .invite :global(.starter__part) { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .invite :global(.starter label) {
+    font: 600 0.8125rem/1.3 var(--font-sans); letter-spacing: 0.02em; color: rgba(240, 228, 224, 0.7);
   }
-  .invite :global(.starter__part) { display: flex; align-items: baseline; gap: 14px; }
-  .invite :global(.starter__part--type) { flex-direction: column; align-items: stretch; gap: 8px; }
-  .invite :global(.starter__part:not(.starter__part--type) label) { flex: 0 0 34px; }
-  .invite :global(.starter select),
-  .invite :global(.starter input) {
-    flex: 1 1 0; min-width: 0; height: 54px; padding: 0;
-    border: 0; border-bottom: 3px solid var(--color-board); border-radius: 0;
-    background: transparent; color: var(--color-maroon); font: inherit; letter-spacing: inherit;
+  .invite :global(.starter__field) {
+    display: flex; width: 100%; min-width: 0; height: 56px; box-sizing: border-box;
+    border-bottom: 1px solid rgba(217, 174, 132, 0.45);
+    font: italic 400 1.625rem/1.2 var(--font-serif); letter-spacing: -0.01em; color: var(--color-milktea);
+    transition: border-color 0.25s ease;
   }
-  .invite :global(.starter__go) { margin-top: 24px; width: 100%; font-family: var(--font-sans); letter-spacing: 0; }
+  .invite :global(.starter__field input[type='text']) {
+    width: 100%; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent;
+    font: inherit; color: inherit; letter-spacing: inherit;
+  }
+  .invite :global(input.starter__field) { padding: 0; border-width: 0 0 1px; border-radius: 0; background: transparent; }
+  .invite :global(.starter__field input::placeholder) ,
+  .invite :global(input.starter__field::placeholder) { color: rgba(240, 228, 224, 0.4); }
+  .invite :global(.starter__field:focus-within),
+  .invite :global(input.starter__field:focus) { outline: none; border-bottom-color: var(--color-milktea); box-shadow: 0 1px 0 var(--color-milktea); }
+  .invite :global(.starter__field input:focus) { outline: none; }
+  .invite :global(.starter .picker__button) { height: 100%; }
+  .invite :global(.starter .picker__button:focus-visible) { outline: none; }
+  .invite :global(.starter__go) { margin-top: 10px; align-self: flex-start; }
+
+  .invite__facts {
+    display: grid; gap: 24px; margin: 72px 0 0; padding-top: 32px;
+    border-top: 1px solid rgba(196, 139, 95, 0.3);
+  }
+  .invite__facts dt { color: var(--color-copper); }
+  .invite__facts dd { margin: 10px 0 0; max-width: 24em; font-size: 0.9375rem; line-height: 1.55; color: rgba(240, 228, 224, 0.82); }
 
   @media (min-width: 768px) {
-    .invite { padding: 88px var(--pad); }
-    .invite__head { display: flex; gap: 40px; align-items: flex-end; }
-    .invite__text { flex: 1 1 0; }
-    h2 { font-size: calc(68 * var(--t)); }
-    .invite__text p { margin-top: 24px; }
-    .invite__photo { display: block; flex: 0 0 calc(340 * var(--t)); width: calc(340 * var(--t)); height: calc(364 * var(--t)); object-fit: cover; }
-    .invite :global(.starter) {
-      margin-top: 56px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 20px 16px;
-      font-size: calc(36 * var(--t));
+    .invite__arch { right: -4%; top: 56px; }
+    .invite :global(.starter) { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 18px 22px; }
+    .invite :global(.starter__part) { flex-direction: row; align-items: baseline; gap: 16px; }
+    .invite :global(.starter label) {
+      font: 400 2rem/1.2 var(--font-serif); letter-spacing: -0.015em; color: var(--color-steam); white-space: nowrap;
     }
-    .invite :global(.starter__part--type) { flex: 1 1 100%; flex-direction: row; align-items: center; gap: 16px; }
-    .invite :global(.starter__part--type select) { flex: 1 1 260px; }
-    .invite :global(.starter__part) { flex: 1 1 0; align-items: center; gap: 16px; }
-    .invite :global(.starter__part:not(.starter__part--type) label) { flex: none; }
-    .invite :global(.starter select), .invite :global(.starter input) { height: 58px; }
-    .invite :global(.starter__go) { margin: 0 0 0 12px; width: auto; }
+    .invite :global(.starter__field) { width: auto; height: 64px; font-size: 2rem; }
+    .invite :global(.starter__type) { min-width: 8ch; }
+    .invite :global(.starter__place) { width: 8.5em; }
+    .invite :global(.starter__date) { width: 9em; }
+    .invite :global(.starter__go) { margin: 0 0 6px; }
+    .invite__facts { grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
   }
-
   @media (min-width: 1200px) {
-    .invite { padding: calc(128 * var(--u)) var(--pad); }
-    .invite__head { display: block; }
-    .invite__text { width: calc(100% - 560 * var(--u)); max-width: 820px; }
-    h2 { font-size: calc(92 * var(--u)); }
-    .br { display: inline; }
-    .invite__text p { margin-top: 28px; font-size: 22px; max-width: 28em; }
-    .invite__photo {
-      position: absolute; right: var(--pad); top: calc(-64 * var(--u));
-      width: calc(480 * var(--u)); height: calc(515 * var(--u));
-    }
-    .invite :global(.starter) { margin-top: calc(108 * var(--u)); gap: 28px 18px; font-size: calc(40 * var(--u)); }
-    .invite :global(.starter__part--type) { flex: none; }
-    .invite :global(.starter__part) { flex: none; align-items: baseline; }
-    .invite :global(.starter select), .invite :global(.starter input) { height: 62px; flex: none; }
-    .invite :global(.starter__part--type select) { width: calc(268 * var(--u)); flex: none; }
-    /* Grow with the chosen type ("school or college event") where supported. */
-    @supports (field-sizing: content) {
-      .invite :global(.starter__part--type select) { field-sizing: content; width: auto; min-width: calc(268 * var(--u)); padding-right: 36px; }
-    }
-    .invite :global(#home-place) { width: calc(220 * var(--u)); }
-    .invite :global(#home-date) { width: calc(170 * var(--u)); }
-    .invite :global(.starter__go) { margin-left: auto; }
+    .invite__inner { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .invite__head { grid-column: 1 / 9; }
+    .invite__starter { grid-column: 1 / -1; margin-top: 64px; }
+    .invite__facts { grid-column: 1 / -1; }
+    .invite :global(.starter label), .invite :global(.starter__field) { font-size: 2.5rem; }
+    .invite :global(.starter__field) { height: 76px; }
+    .invite__arch { right: 2%; top: 64px; width: 440px; }
   }
 </style>

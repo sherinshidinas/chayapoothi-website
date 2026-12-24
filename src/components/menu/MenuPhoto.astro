@@ -1,0 +1,56 @@
+---
+/**
+ * The photo for a menu item, cropped to fill its frame, or a designed
+ * "Photograph coming" placeholder when we have none. Stock photos always carry
+ * a small "Stock image" note so they are never taken for Chayapoothi's own food.
+ */
+import { Image } from 'astro:assets';
+import type { MenuItem } from '../../data/types';
+
+interface Props {
+  item: Pick<MenuItem, 'name' | 'photo'>;
+  widths: number[];
+  sizes: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+  /** Dark placeholder for use on Aubergine. */
+  dark?: boolean;
+  /** Hide the stock label (only where a caption nearby already says it). */
+  noTag?: boolean;
+  [key: `data-${string}`]: unknown;
+}
+const { item, widths, sizes, class: className, loading = 'lazy', dark = false, noTag = false, ...rest } = Astro.props;
+const photo = item.photo;
+---
+
+<div class:list={['menu-photo', className]} {...rest}>
+  {
+    photo ? (
+      <>
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          widths={widths}
+          width={Math.max(...widths)}
+          sizes={sizes}
+          loading={loading}
+          decoding="async"
+          quality={80}
+          style={photo.focus ? `object-position:${photo.focus}` : undefined}
+        />
+        {photo.stock && !noTag && <span class="stock-tag">Stock image</span>}
+      </>
+    ) : (
+      <div class:list={['photo-gap', { 'photo-gap--dark': dark }]} role="img" aria-label={`Photograph of ${item.name} coming soon`}>
+        <span class="photo-gap__mark" aria-hidden="true">{item.name.charAt(0)}</span>
+        <span class="photo-gap__text" aria-hidden="true">Our photograph is coming</span>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .menu-photo { position: relative; overflow: hidden; background: var(--color-board-deep); }
+  .menu-photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .menu-photo .photo-gap { position: absolute; inset: 0; min-height: 0; }
+</style>

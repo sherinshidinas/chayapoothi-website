@@ -34,12 +34,12 @@ pending('src/data/business.ts', 'Delivery areas', business.delivery);
 pending('src/data/business.ts', 'What we need at events', business.stallNeeds);
 pending('src/data/content.ts', 'Homepage story', home.aboutStory);
 pending('src/data/content.ts', 'About page story', aboutPage.story);
-pending('src/data/content.ts', 'Photo of Wayanad', aboutPage.wayanadPhoto);
+rows.push({ where: 'src/data/content.ts', what: 'Photos of Kochi and Wayanad', status: 'temporary', note: 'Stock image, labelled on the site' });
 
 for (const m of menu) {
   if (m.status !== 'confirmed') rows.push({ where: 'src/data/menu.ts', what: `${m.name}: description`, status: m.status, note: m.description });
   if (!m.photo) rows.push({ where: 'src/data/menu.ts', what: `${m.name}: photo`, status: 'missing', note: 'Shows "Photo to come"' });
-  else if (m.photo.stock) rows.push({ where: 'src/data/menu.ts', what: `${m.name}: photo`, status: 'temporary', note: 'Stock photo, labelled on the site' });
+  else if (m.photo.stock) rows.push({ where: 'src/data/menu.ts', what: `${m.name}: photo`, status: 'temporary', note: 'Stock image, labelled on the site' });
   if (!m.allergens) rows.push({ where: 'src/data/menu.ts', what: `${m.name}: ingredients and allergies`, status: 'missing', note: '[To be confirmed]' });
 }
 

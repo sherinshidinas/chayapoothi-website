@@ -18,8 +18,8 @@ const dates = event ? visibleDates(event) : null;
 const canPreorder = !!event && event.preOrders && event.stallCollection;
 ---
 
-<div class="next" data-next-event>
-  <p class="next__kicker">Next event</p>
+<div class="next on-dark" data-next-event>
+  <p class="t-label t-accent next__kicker">Next event</p>
   <div class="next__body">
     {
       event && (
@@ -29,27 +29,26 @@ const canPreorder = !!event && event.preOrders && event.stallCollection;
           data-end={event.datesConfirmed ? (event.endDate ?? event.startDate) : undefined}
         >
           <p class="next__today" hidden>We are here today</p>
-          <h3 class="font-display">
+          <h3 class="t-h2">
             <a href={`/events/${event.slug}/`}>{event.name}</a>
           </h3>
-          <div class="next__meta">
-            <span>{dates ? dates.text : 'Dates to be confirmed'}</span>
-            {event.hours && <span>{event.hours}</span>}
-            <span>{placeText(event)}</span>
-          </div>
-          {dates?.sample && <p class="next__sample">Sample date, to be confirmed</p>}
+          <dl class="next__meta">
+            <div><dt>When</dt><dd>{dates ? dates.text : 'Dates to be confirmed'}{event.hours && <>, {event.hours}</>}</dd></div>
+            <div><dt>Where</dt><dd>{placeText(event)}</dd></div>
+          </dl>
+          {dates?.sample && <p class="next__sample t-small">Sample date, to be confirmed</p>}
           {canPreorder ? (
             <div class="next__actions">
-              <a href={`/order/?stall=${event.slug}`} class="btn btn--milktea">Pre-order and collect here</a>
+              <a href={`/order/?stall=${event.slug}`} class="btn btn--accent">Pre-order and collect here</a>
               {event.directionsUrl && (
                 <a href={event.directionsUrl} class="text-link" rel="noopener" target="_blank">Get directions</a>
               )}
             </div>
           ) : (
             <>
-              <p class="next__note">There are no pre-orders for this event. Order at the stall.</p>
+              <p class="next__note t-soft">There are no pre-orders for this event. Order at the stall.</p>
               {event.directionsUrl && (
-                <a href={event.directionsUrl} class="btn btn--outline" rel="noopener" target="_blank">Get directions</a>
+                <a href={event.directionsUrl} class="btn btn--ghost" rel="noopener" target="_blank">Get directions</a>
               )}
             </>
           )}
@@ -57,9 +56,9 @@ const canPreorder = !!event && event.preOrders && event.stallCollection;
       )
     }
     <div class="next__none" hidden={!!event}>
-      <h3 class="font-display">{eventsPage.noUpcomingTitle}</h3>
-      <p>{eventsPage.noUpcomingText}</p>
-      <a href={business.instagram.url} class="btn btn--milktea" rel="noopener">Follow on Instagram</a>
+      <h3 class="t-h2">{eventsPage.noUpcomingTitle}</h3>
+      <p class="t-soft">{eventsPage.noUpcomingText}</p>
+      <a href={business.instagram.url} class="btn btn--accent" rel="noopener" target="_blank">Follow us on Instagram</a>
     </div>
   </div>
 </div>
@@ -80,45 +79,38 @@ const canPreorder = !!event && event.preOrders && event.stallCollection;
 </script>
 
 <style>
-  .next__kicker { margin: 26px 0 10px; font-weight: 500; color: var(--color-milktea); }
-  .next__body { border-top: 2px solid var(--color-milktea); padding-top: 20px; }
-  h3 { font-size: 32px; line-height: 1.05; letter-spacing: -0.02em; }
+  /* A ticket: night card, a perforated line under the label, notches at its ends. */
+  .next {
+    position: relative; padding: 0 24px 28px; border-radius: 6px;
+    background: var(--grain-light), radial-gradient(90% 70% at 100% 0%, rgba(122, 31, 61, 0.4), transparent 70%), var(--color-night);
+    color: var(--color-steam);
+    -webkit-mask: radial-gradient(circle 11px at left 60px, #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 11px at right 60px, #0000 97%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle 11px at left 60px, #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 11px at right 60px, #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  .next__kicker { display: flex; align-items: center; height: 60px; color: var(--color-copper) !important; }
+  .next__body { padding-top: 26px; border-top: 1px dashed rgba(196, 139, 95, 0.55); }
+  h3 { font-size: var(--fs-h3) !important; }
   h3 a { text-decoration: none; }
-  h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
   .next__today {
-    display: inline-block; margin: 0 0 14px; padding: 4px 14px; border-radius: 16px;
-    background: var(--color-milktea); color: var(--color-board); font-weight: 600; font-size: 15px;
+    display: inline-block; margin: 0 0 14px; padding: 6px 12px; border-radius: 999px;
+    background: var(--color-milktea); color: var(--color-ink); font-weight: 600; font-size: 0.75rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
   }
   .next__today[hidden] { display: none; }
-  .next__meta { margin-top: 14px; display: flex; flex-direction: column; }
-  .next__sample { margin: 4px 0 0; font-size: 15px; color: var(--color-milktea); }
-  .next__note { margin: 16px 0 20px; }
-  .next__actions { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
-  .next__none p { margin: 18px 0 0; }
-  .next__none .btn { margin-top: 20px; width: 100%; }
+  .next__meta { margin: 20px 0 0; display: grid; gap: 10px; }
+  .next__meta div { display: grid; grid-template-columns: 72px 1fr; gap: 12px; }
+  .next__meta dt { font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; line-height: 2; color: var(--color-copper); }
+  .next__meta dd { margin: 0; }
+  .next__sample { margin-top: 10px; color: var(--color-milktea); }
+  .next__note { margin: 18px 0 20px; }
+  .next__actions { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .next__none p { margin-top: 14px; max-width: 30em; color: rgba(240, 228, 224, 0.72); }
+  .next__none .btn { margin-top: 24px; }
   [hidden] { display: none; }
-
   @media (min-width: 768px) {
-    .next__kicker { margin: 48px 0 12px; }
-    .next__body { padding-top: 24px; }
-    h3 { font-size: calc(40 * var(--t)); }
-    .next__meta { flex-direction: row; flex-wrap: wrap; gap: 4px 40px; font-size: 20px; }
-    .next__none { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
-    .next__none[hidden] { display: none; }
-    .next__none p { font-size: 18px; }
-    .next__none .btn { width: auto; flex: none; margin: 0; }
-  }
-
-  @media (min-width: 1200px) {
-    .next__kicker { margin: 6px 0 14px; font-size: 18px; }
-    .next__body { padding-top: 26px; }
-    h3 { font-size: calc(56 * var(--u)); }
-    .next__event h3 { font-size: calc(68 * var(--u)); line-height: 1.02; }
-    .next__meta { margin-top: 26px; gap: 4px 56px; font-size: 22px; }
-    .next__note { margin: 22px 0 28px; font-size: 22px; }
-    .next__actions { margin-top: 36px; }
-    .next__none { display: block; }
-    .next__none p { font-size: 22px; }
-    .next__none .btn { margin-top: 30px; }
+    .next { padding: 0 36px 36px; }
   }
 </style>

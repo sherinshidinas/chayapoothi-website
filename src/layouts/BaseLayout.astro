@@ -16,7 +16,9 @@ interface Props {
   /** Hide the floating order bar (the order page shows the order already). */
   orderBar?: boolean;
   /** Background behind the page body, so there is no flash of the wrong colour. */
-  bg?: 'board' | 'steam' | 'milktea' | 'maroon';
+  bg?: 'board' | 'steam' | 'night' | 'ivory';
+  /** "dark" when the page opens on a dark surface: the header starts transparent with light text. */
+  headerTone?: 'light' | 'dark';
 }
 
 const {
@@ -25,7 +27,8 @@ const {
   current,
   home = false,
   orderBar = true,
-  bg = 'board',
+  bg = 'ivory',
+  headerTone = 'light',
 } = Astro.props;
 
 const fullTitle = title ? `${title} | ${business.name}` : `${business.name} | ${business.tagline}`;
@@ -38,7 +41,7 @@ const fullTitle = title ? `${title} | ${business.name}` : `${business.name} | ${
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#3A2430" />
+    <meta name="theme-color" content={headerTone === 'dark' ? '#21141B' : '#F7F1EA'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -46,12 +49,16 @@ const fullTitle = title ? `${title} | ${business.name}` : `${business.name} | ${
   </head>
   <body class={`bg-${bg}`}>
     <a href="#main" class="skip-link">Skip to content</a>
-    <SiteHeader home={home} current={current} />
+    <SiteHeader home={home} current={current} tone={headerTone} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <SiteFooter />
     <MobileMenu current={current} />
-    {orderBar && <OrderBar client:idle home={home} />}
+    {orderBar && <OrderBar client:idle />}
+    <script>
+      import { startMotion } from '../scripts/motion';
+      startMotion();
+    </script>
   </body>
 </html>

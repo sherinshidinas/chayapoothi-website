@@ -1,179 +1,181 @@
 ---
-import { Image } from 'astro:assets';
+/**
+ * Homepage menu: the snacks typeset like a printed menu card, with dotted
+ * leaders running to each Add button. On desktop a framed photograph beside
+ * the card follows the row under the pointer or keyboard focus. Each name
+ * opens the snack's details.
+ */
+import { ArrowRight } from 'lucide-react';
 import Qty from '../order/Qty.astro';
+import MenuPhoto from '../menu/MenuPhoto.astro';
+import SnackDialog from '../menu/SnackDialog.astro';
 import { home } from '../../data/content';
-import { getItem, snacks } from '../../data/menu';
+import { findItems } from '../../data/menu';
 
-const kallu = getItem(home.inThePan);
-const centre = getItem(home.centrePiece);
-const trays = home.trays.map(getItem);
-const list = home.list.map(getItem);
+const items = findItems(home.menu.items);
+const no = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
-<section id="snacks" class="showcase" aria-labelledby="snacks-title">
-  <div class="kallu">
-    <h3 class="font-display">{kallu.name}</h3>
-    <Qty id={kallu.id} />
-  </div>
+<section id="snacks" class="menu section surface-ivory" aria-labelledby="menu-title">
+  <div class="wrap">
+    <header class="menu__head">
+      <p class="kicker">{home.menu.eyebrow}</p>
+      <h2 id="menu-title" class="t-h1 menu__title" set:html={home.menu.title} data-split />
+      <p class="t-lead t-soft menu__intro" data-reveal>{home.menu.intro}</p>
+    </header>
 
-  <h2 id="snacks-title" class="showcase__title font-display">Our <br class="br-t" />snacks</h2>
+    <div class="menu__body" data-menu-index>
+      <div class="menu__frame" aria-hidden="true">
+        <div class="menu__frame-photo" data-reveal-img>
+          {
+            items.map((it, i) => (
+              <MenuPhoto
+                item={it}
+                class:list={['menu__frame-img', { 'is-active': i === 0 }]}
+                data-frame={it.id}
+                widths={[480, 720, 960]}
+                sizes="(min-width: 1200px) 34vw, 40vw"
+                noTag
+              />
+            ))
+          }
+        </div>
+        <p class="menu__frame-cap">
+          <span class="t-num" data-frame-no>No. 01</span>
+          <span class="menu__frame-name" data-frame-name>{items[0]?.name}</span>
+          <span class="menu__frame-stock" data-frame-stock hidden={!items[0]?.photo?.stock}>Stock image</span>
+        </p>
+      </div>
 
-  <div class="centre">
-    {
-      centre.photo && (
-        <Image
-          src={centre.photo.src}
-          alt={centre.photo.alt}
-          widths={[300, 440, 660]}
-          sizes="(min-width: 1200px) 39vw, (min-width: 768px) 49vw, 284px"
-          class="centre__img"
-        />
-      )
-    }
-    <div class="centre__text">
-      <h3 class="font-display">{centre.name}</h3>
-      <p>{centre.description}</p>
-      <Qty id={centre.id} />
+      <ol class="menu__list" data-reveal="stagger">
+        {
+          items.map((it, i) => (
+            <li class="menu__row" data-row={it.id} data-no={no(i)} data-stock={it.photo?.stock ? 'true' : undefined}>
+              <MenuPhoto item={it} class="menu__thumb" widths={[160, 240]} sizes="72px" noTag />
+              <span class="t-num menu__n" aria-hidden="true">{no(i)}</span>
+              <div class="menu__text">
+                <h3 class="menu__name">
+                  <button type="button" data-dialog-open={`detail-${it.id}`}>{it.name}</button>
+                  <span class="menu__leader" aria-hidden="true"></span>
+                </h3>
+                <p class="menu__desc">{it.description}</p>
+              </div>
+              <div class="menu__qty"><Qty id={it.id} /></div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="menu__foot">
+      <a href="/snacks/" class="btn btn--primary">See the full menu <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" /></a>
+      <p class="t-small t-soft">Some photographs here are stock images, for illustration until our own are ready.</p>
     </div>
   </div>
 
-  {
-    trays.map((item) => (
-      <div class={`tray tray--${item.id}`}>
-        {item.photo && (
-          <Image
-            src={item.photo.src}
-            alt={item.photo.alt}
-            widths={[260, 450, 600]}
-            sizes="(min-width: 1200px) 31vw, (min-width: 768px) 38vw, 222px"
-            class="tray__img"
-          />
-        )}
-        <div class="tray__label">
-          <h3 class="font-display">{item.name}</h3>
-          <Qty id={item.id} />
-        </div>
-      </div>
-    ))
-  }
-
-  <div class="list">
-    {
-      list.map((item) => (
-        <div class="list__row">
-          <h3 class="font-display">{item.name}</h3>
-          <Qty id={item.id} />
-        </div>
-      ))
-    }
-    <a href="/snacks/" class="text-link list__more">See the full menu</a>
-  </div>
-
-  <a href="/snacks/" class="btn btn--board btn--block showcase__all">See all {snacks.length} snacks</a>
+  {items.map((it) => <SnackDialog item={it} />)}
 </section>
 
 <style>
-  .showcase { position: relative; overflow-x: clip; background: var(--color-milktea); color: var(--color-board); }
-  h3 { line-height: 1.05; letter-spacing: -0.015em; }
+  .menu__head { display: grid; gap: 18px; }
+  .menu__title { max-width: 11em; }
+  .menu__intro { max-width: 28em; }
 
-  /* ---------- phone: a single column ---------- */
-  .showcase { display: flex; flex-direction: column; padding: 204px 0 44px; }
-  .kallu { padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .kallu h3 { font-size: 28px; }
-  .showcase__title { margin: 34px 20px 0; font-size: 60px; line-height: .98; letter-spacing: -0.025em; }
-  .br-t { display: none; }
-  .centre { margin-top: 18px; padding: 0 20px; }
-  .centre__img { display: block; width: 284px; height: auto; margin: 0 auto; }
-  .centre__text { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .centre__text h3 { font-size: 32px; }
-  .centre__text p { display: none; }
+  .menu__body { margin-top: 48px; }
+  .menu__frame { display: none; }
 
-  .tray { position: relative; height: 262px; }
-  .tray--unnakkaya { margin-top: 10px; height: 264px; }
-  .tray__img { position: absolute; top: 0; width: 222px; height: auto; }
-  .tray__label { position: absolute; bottom: 6px; display: flex; flex-direction: column; gap: 12px; max-width: 160px; }
-  .tray__label h3 { font-size: 28px; }
-  /* On phones the showcase keeps it short: three trays, then "See all". */
-  .tray--cutlet, .list { display: none; }
-  /* Phone order: unnakkaya (left), kalmas (right), chicken roll (left). */
-  .tray--unnakkaya { order: 4; }
-  .tray--kalmas { order: 5; }
-  .tray--roll { order: 6; }
-  /* Photo on the left, name on the right, and the other way round. */
-  .tray--unnakkaya .tray__img, .tray--roll .tray__img { left: 0; }
-  .tray--unnakkaya .tray__label, .tray--roll .tray__label { right: 20px; align-items: flex-end; text-align: right; }
-  .tray--kalmas .tray__img { right: 0; }
-  .tray--kalmas .tray__label { left: 20px; align-items: flex-start; }
-  .kallu { order: 1; } .showcase__title { order: 2; } .centre { order: 3; } .showcase__all { order: 9; }
-  .showcase__all { margin: 28px 20px 0; width: auto; }
+  .menu__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+  .menu__row {
+    display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "thumb text" "thumb qty";
+    column-gap: 16px; row-gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line);
+  }
+  .menu__row :global(.menu__thumb) { grid-area: thumb; width: 72px; aspect-ratio: 4 / 5; }
+  .menu__row :global(.menu__thumb .photo-gap) { padding: 0; gap: 0; }
+  .menu__row :global(.menu__thumb .photo-gap__mark) { width: 60%; font-size: 1.25rem; }
+  .menu__row :global(.menu__thumb .photo-gap__text) { display: none; }
+  .menu__n { display: none; }
+  .menu__text { grid-area: text; min-width: 0; }
+  .menu__name { display: flex; align-items: baseline; gap: 12px; font-size: var(--fs-h4); line-height: 1.1; }
+  .menu__name button {
+    padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
+    font: inherit; letter-spacing: inherit; color: inherit;
+    transition: color 0.3s ease;
+  }
+  .menu__name button:hover { color: var(--color-clay-ink); }
+  .menu__leader { display: none; }
+  .menu__desc { margin-top: 6px; font-size: 0.9375rem; line-height: 1.5; color: var(--color-ink-soft); max-width: 34em; }
+  .menu__qty { grid-area: qty; }
 
-  /* ---------- tablet and desktop: art-directed, absolutely placed ---------- */
+  .menu__foot { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 40px; }
+
   @media (min-width: 768px) {
-    .showcase { display: block; padding: 0; height: calc(1810 * var(--t)); }
-    .showcase__all { display: none; }
-    .tray { position: static; height: auto; margin: 0; }
-    .tray__img, .tray__label, .kallu, .showcase__title, .centre, .list { position: absolute; }
-    .tray .tray__label { flex-direction: row; align-items: center; gap: 20px; max-width: none; text-align: left; }
-    .tray__label h3, .kallu h3, .centre__text h3 { font-size: calc(36 * var(--t)); }
-    .list { display: block; }
-
-    .showcase__title { left: var(--pad); top: calc(80 * var(--t)); margin: 0; font-size: calc(88 * var(--t)); line-height: .96; }
-    .br-t { display: inline; }
-    .kallu { left: var(--pad); top: calc(300 * var(--t)); padding: 0; flex-direction: column; align-items: flex-start; }
-    .centre { padding: 0; margin: 0; right: calc(-40 * var(--t)); top: calc(56 * var(--t)); width: calc(440 * var(--t)); }
-    .centre__img { width: 100%; }
-    .centre__text { position: absolute; right: calc(88 * var(--t)); top: calc(450 * var(--t)); margin: 0; gap: 20px; white-space: nowrap; }
-
-    .tray--unnakkaya .tray__img { left: 0; right: auto; top: calc(436 * var(--t)); width: calc(330 * var(--t)); }
-    .tray--unnakkaya .tray__label { left: var(--pad); right: auto; top: calc(836 * var(--t)); bottom: auto; }
-    .tray--kalmas .tray__img { right: 0; top: calc(590 * var(--t)); width: calc(350 * var(--t)); }
-    .tray--kalmas .tray__label { right: var(--pad); left: auto; top: calc(986 * var(--t)); bottom: auto; }
-    .tray--roll .tray__img { left: 0; top: calc(916 * var(--t)); width: calc(320 * var(--t)); }
-    .tray--roll .tray__label { left: var(--pad); right: auto; top: calc(1304 * var(--t)); bottom: auto; }
-    .tray--cutlet { display: block; }
-    .tray--cutlet .tray__img { right: 0; top: calc(1070 * var(--t)); width: calc(300 * var(--t)); }
-    .tray--cutlet .tray__label { right: var(--pad); top: calc(1450 * var(--t)); bottom: auto; }
-
-    .list { left: var(--pad); top: calc(1386 * var(--t)); width: calc(420 * var(--t)); }
-    .list__row {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      min-height: 62px; border-bottom: 1px solid rgba(58, 36, 48, .35);
+    .menu__head { grid-template-columns: 7fr 5fr; column-gap: var(--gap); align-items: end; }
+    .menu__head .kicker { grid-column: 1 / -1; }
+    .menu__intro { padding-bottom: 6px; }
+    .menu__row {
+      grid-template-columns: 88px minmax(0, 1fr) auto; grid-template-areas: "thumb text qty";
+      align-items: center; column-gap: 24px;
     }
-    .list__row h3 { font-size: calc(24 * var(--t)); line-height: 1.15; letter-spacing: -0.01em; }
-    .list__more { margin-top: 10px; }
+    .menu__row :global(.menu__thumb) { width: 88px; }
+    .menu__foot { flex-direction: row; align-items: center; justify-content: space-between; }
   }
 
+  /* Desktop: framed photograph on the left, the card on the right. */
   @media (min-width: 1200px) {
-    .showcase { height: calc(1640 * var(--u)); }
-    .showcase__title {
-      left: 0; right: 0; top: calc(104 * var(--u)); text-align: center;
-      font-size: calc(112 * var(--u)); line-height: 1;
+    .menu__body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); margin-top: 72px; }
+    .menu__frame { display: block; grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + 24px); align-self: start; }
+    .menu__frame-photo { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-board-deep); }
+    .menu__frame-photo :global(.menu__frame-img) {
+      position: absolute; inset: 0; opacity: 0; scale: 1.06;
+      transition: opacity 0.7s var(--ease-out), scale 1.2s var(--ease-out);
     }
-    .br-t { display: none; }
-    .kallu { display: none; }
-    .tray .tray__label { flex-direction: column; align-items: flex-start; gap: 12px; }
-    .tray__label h3 { font-size: calc(42 * var(--u)); }
+    .menu__frame-photo :global(.menu__frame-img.is-active) { opacity: 1; scale: 1; }
+    .menu__frame-cap { display: flex; align-items: baseline; gap: 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .menu__frame-name { font: 400 1.375rem/1.1 var(--font-serif); }
+    .menu__frame-stock { margin-left: auto; font: 600 0.625rem/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-soft); }
 
-    .centre {
-      right: auto; left: 50%; top: calc(300 * var(--u)); width: calc(560 * var(--u));
-      margin-left: calc(-280 * var(--u)); display: flex; flex-direction: column; align-items: center;
+    .menu__list { grid-column: 7 / span 6; }
+    .menu__row {
+      grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "n text qty";
+      align-items: start; padding: 22px 0;
+      transition: background-color 0.4s ease;
     }
-    .centre__text { position: static; flex-direction: column; gap: 0; white-space: normal; text-align: center; }
-    .centre__text h3 { margin: 8px 0; font-size: calc(60 * var(--u)); letter-spacing: -0.02em; }
-    .centre__text p { display: block; margin: 0 0 16px; font-size: 18px; }
-
-    .tray--unnakkaya .tray__img { top: calc(262 * var(--u)); width: calc(430 * var(--u)); }
-    .tray--unnakkaya .tray__label { top: calc(776 * var(--u)); }
-    .tray--roll .tray__img { top: calc(946 * var(--u)); width: calc(420 * var(--u)); }
-    .tray--roll .tray__label { top: calc(1450 * var(--u)); }
-    .tray--kalmas .tray__img { top: calc(150 * var(--u)); width: calc(450 * var(--u)); }
-    .tray--kalmas .tray__label { top: calc(654 * var(--u)); width: calc(290 * var(--u)); }
-    .tray--cutlet .tray__img { top: calc(852 * var(--u)); width: calc(410 * var(--u)); }
-    .tray--cutlet .tray__label { top: calc(1382 * var(--u)); width: calc(290 * var(--u)); }
-
-    .list { left: 50%; top: calc(1112 * var(--u)); width: calc(500 * var(--u)); margin-left: calc(-250 * var(--u)); }
-    .list__row { min-height: 80px; }
-    .list__row h3 { font-size: calc(30 * var(--u)); }
-    .list__more { margin-top: 18px; }
+    .menu__row :global(.menu__thumb) { display: none; }
+    .menu__n { display: block; grid-area: n; padding-top: 8px; }
+    .menu__name { font-size: 1.875rem; }
+    .menu__name button { transition: color 0.3s ease, transform 0.5s var(--ease-out); }
+    .menu__row.is-active .menu__name button { font-style: italic; color: var(--color-clay-ink); transform: translateX(4px); }
+    .menu__leader {
+      display: block; flex: 1 1 auto; min-width: 24px; height: 0; transform: translateY(-6px);
+      border-bottom: 2px dotted var(--line-strong);
+    }
+    .menu__qty { padding-top: 2px; }
   }
 </style>
+
+<script>
+  import { wireDialogs } from '../../scripts/dialogs';
+  wireDialogs();
+
+  // The framed photo follows the row under the pointer or keyboard focus.
+  const index = document.querySelector<HTMLElement>('[data-menu-index]');
+  if (index) {
+    const frames = index.querySelectorAll<HTMLElement>('[data-frame]');
+    const name = index.querySelector<HTMLElement>('[data-frame-name]');
+    const no = index.querySelector<HTMLElement>('[data-frame-no]');
+    const stock = index.querySelector<HTMLElement>('[data-frame-stock]');
+    const show = (row: HTMLElement) => {
+      const id = row.dataset.row;
+      frames.forEach((f) => f.classList.toggle('is-active', f.dataset.frame === id));
+      index.querySelectorAll('[data-row]').forEach((r) => r.classList.toggle('is-active', r === row));
+      if (name) name.textContent = row.querySelector('.menu__name button')?.textContent ?? '';
+      if (no) no.textContent = `No. ${row.dataset.no}`;
+      if (stock) stock.hidden = row.dataset.stock !== 'true';
+    };
+    index.querySelectorAll<HTMLElement>('[data-row]').forEach((row, i) => {
+      if (i === 0) row.classList.add('is-active');
+      row.addEventListener('pointerenter', () => show(row));
+      row.addEventListener('focusin', () => show(row));
+    });
+  }
+</script>

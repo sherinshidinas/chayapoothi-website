@@ -1,32 +1,29 @@
 ---
+import { ArrowRight } from 'lucide-react';
 import { eventsPage } from '../../data/content';
 ---
 
-<section class="cta" aria-labelledby="cta-title">
-  <div>
-    <h2 id="cta-title" class="font-display">{eventsPage.inviteTitle}</h2>
-    <p>{eventsPage.inviteText}</p>
+<!-- A short aubergine band before the footer: invite us to your event. -->
+<section class="cta surface-aubergine on-dark" aria-labelledby="cta-title">
+  <div class="wrap cta__inner">
+    <div>
+      <p class="kicker">For organisers</p>
+      <h2 id="cta-title" class="t-h1 cta__title" set:html={eventsPage.inviteTitle} data-split />
+      <p class="t-lead cta__text">{eventsPage.inviteText}</p>
+    </div>
+    <a href="/invite/" class="btn btn--accent">Invite us to your event <ArrowRight size={18} aria-hidden="true" /></a>
   </div>
-  <a href="/invite/" class="btn btn--board">Invite us</a>
 </section>
 
 <style>
   .cta {
-    background: var(--color-steam); color: var(--color-board); padding: 56px 20px;
-    display: flex; flex-direction: column; gap: 24px;
+    padding-block: var(--section);
+    background: radial-gradient(ellipse 50% 80% at 90% 0%, rgba(122, 31, 61, 0.5), transparent 70%), var(--grain-dark), var(--color-board);
   }
-  h2 { font-size: 40px; line-height: 1; letter-spacing: -0.025em; }
-  p { margin: 14px 0 0; }
-  .btn { align-self: stretch; }
+  .cta__inner { display: flex; flex-direction: column; gap: 28px; }
+  .cta__title { margin-top: 16px; color: var(--color-steam); }
+  .cta__text { margin-top: 14px; color: rgba(240, 228, 224, 0.78); }
   @media (min-width: 768px) {
-    .cta { padding: 72px var(--pad); flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 40px; }
-    h2 { font-size: calc(56 * var(--t)); }
-    p { font-size: 20px; }
-    .btn { align-self: auto; }
-  }
-  @media (min-width: 1200px) {
-    .cta { padding: 88px var(--pad); }
-    h2 { font-size: calc(72 * var(--u)); }
-    p { margin-top: 18px; font-size: 22px; }
+    .cta__inner { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 40px; }
   }
 </style>

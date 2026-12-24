@@ -1,0 +1,82 @@
+---
+/**
+ * Brand story on the homepage: the real team photograph, and the two places
+ * that make the brand — Kochi and Wayanad — set like the legend of a map.
+ */
+import { Image } from 'astro:assets';
+import { ArrowRight } from 'lucide-react';
+import { home, photos } from '../../data/content';
+---
+
+<section id="story" class="story section surface-ivory" aria-labelledby="story-title">
+  <div class="wrap">
+    <header class="story__head">
+      <p class="kicker">{home.story.eyebrow}</p>
+      <h2 id="story-title" class="t-h1 story__title" set:html={home.story.title} data-split />
+    </header>
+
+    <div class="story__grid">
+      <figure class="story__photo">
+        <div class="story__img" data-reveal-img>
+          <Image src={photos.team.src} alt={photos.team.alt} widths={[560, 860, 1200]} sizes="(min-width: 1200px) 52vw, 100vw" />
+        </div>
+        <figcaption class="t-small t-soft">{home.story.caption}</figcaption>
+      </figure>
+
+      <div class="story__text">
+        <p class="t-lead" data-reveal>{home.aboutText}</p>
+        <p class:list={['story__own', { tbc: !home.aboutStory.value }]} data-reveal>{home.aboutStory.value ?? home.aboutStory.placeholder}</p>
+
+        <ol class="route" aria-label="Our two places" data-reveal="stagger">
+          {
+            home.story.places.map((p) => (
+              <li class="route__stop">
+                <span class="route__mark" aria-hidden="true"></span>
+                <p class="t-label t-accent">{p.role}</p>
+                <p class="route__name">{p.name}</p>
+                <p class="route__coords">{p.coords}</p>
+                <p class="t-small t-soft">{p.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <a href="/about/" class="text-link">More about us <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .story__title { margin-top: 18px; max-width: 12em; }
+  .story__grid { display: grid; gap: 48px; margin-top: 48px; }
+  .story__img { overflow: hidden; }
+  .story__img :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; }
+  .story__photo figcaption { margin-top: 12px; }
+  .story__own { margin-top: 16px; }
+
+  /* Two stops joined by a dotted line, like a route on a map. */
+  .route { position: relative; list-style: none; margin: 40px 0 24px; padding: 0 0 0 36px; }
+  .route::before {
+    content: ""; position: absolute; left: 6px; top: 10px; bottom: 34px; width: 1px;
+    background: radial-gradient(circle, var(--color-clay) 1px, transparent 1.5px) 0 0 / 1px 7px repeat-y;
+  }
+  .route__stop { position: relative; padding-bottom: 28px; }
+  .route__mark {
+    position: absolute; left: -36px; top: 2px; width: 13px; height: 16px; box-sizing: border-box;
+    background: var(--color-ivory); border: 1.25px solid var(--color-clay); border-bottom: 0; border-radius: 13px 13px 0 0;
+  }
+  .route__name { margin-top: 6px; font: 400 clamp(2.25rem, 1.9rem + 1.4vw, 3.25rem)/1 var(--font-serif); }
+  .route__coords { margin: 6px 0 8px; font: italic 400 1rem/1.2 var(--font-serif); color: var(--color-ink-soft); }
+
+  @media (min-width: 768px) {
+    .story__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .story__head .kicker { grid-column: 1 / -1; }
+    .story__title { grid-column: 1 / span 9; }
+  }
+  @media (min-width: 1200px) {
+    .story__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); margin-top: 72px; align-items: start; }
+    .story__photo { grid-column: 1 / span 7; }
+    .story__img :global(img) { aspect-ratio: 5 / 4; }
+    .story__text { grid-column: 9 / span 4; padding-top: 8px; }
+  }
+</style>

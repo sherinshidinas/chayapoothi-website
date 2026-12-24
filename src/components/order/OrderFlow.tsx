@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import QtyControl from './QtyControl';
+import Picker from '../ui/Picker';
 import {
   cartLines,
   clearOrder,
@@ -36,7 +37,7 @@ export interface OrderFlowProps {
   confirmNote: string;
   sendNote: string;
   /** Static image of an Irachi Pathil for the empty state. */
-  emptyImage: { src: string; width: number; height: number; alt: string };
+  emptyImage: { src: string; width: number; height: number; alt: string; stock?: boolean };
 }
 
 type Step = 1 | 2 | 3;
@@ -165,16 +166,17 @@ export default function OrderFlow(props: OrderFlowProps) {
   if (sent) {
     return (
       <div className="flow-sent on-dark">
-        <h1 className="font-display">Did you press send in WhatsApp?</h1>
+        <p className="t-label t-accent">Almost done</p>
+        <h1 className="t-h1">Did you press send in WhatsApp?</h1>
         <p className="flow-sent__lede">
           If you did, look out for our reply there. Your order is confirmed only after we reply.
         </p>
         <div className="flow-sent__help">
           <p className="flow-sent__q">WhatsApp did not open?</p>
-          <a href={link} target="_blank" rel="noopener" className="btn btn--milktea btn--block">
+          <a href={link} target="_blank" rel="noopener" className="btn btn--accent btn--block">
             Open WhatsApp again
           </a>
-          <button type="button" className="btn btn--outline btn--block" onClick={onCopy}>
+          <button type="button" className="btn btn--ghost btn--block" onClick={onCopy}>
             Copy the message
           </button>
           <p className="flow-sent__to" role="status">
@@ -203,16 +205,22 @@ export default function OrderFlow(props: OrderFlowProps) {
   if (!hasItems) {
     return (
       <div className="flow-empty">
-        <h1 className="font-display">Your order is empty</h1>
-        <p>Choose a few snacks and a tea to begin.</p>
-        <img
-          src={props.emptyImage.src}
-          width={props.emptyImage.width}
-          height={props.emptyImage.height}
-          alt={props.emptyImage.alt}
-          className="flow-empty__img"
-        />
-        <a href="/snacks/" className="btn btn--board">See snacks and tea</a>
+        <div className="flow-empty__text">
+          <p className="t-label t-accent">Your order</p>
+          <h1 className="t-h1">Your order is empty</h1>
+          <p className="t-lead t-soft">Choose a few snacks and a tea to begin.</p>
+          <a href="/snacks/" className="btn btn--primary">See snacks and tea</a>
+        </div>
+        <div className="flow-empty__photo">
+          <img
+            src={props.emptyImage.src}
+            width={props.emptyImage.width}
+            height={props.emptyImage.height}
+            alt={props.emptyImage.alt}
+            className="flow-empty__img"
+          />
+          {props.emptyImage.stock && <span className="stock-tag">Stock image</span>}
+        </div>
       </div>
     );
   }
@@ -236,7 +244,8 @@ export default function OrderFlow(props: OrderFlowProps) {
       </ol>
 
       <div className="flow__head">
-        <h1 className="font-display">
+        <p className="kicker flow__eyebrow">Pre-order on WhatsApp</p>
+        <h1 className="t-h1">
           <span className="flow__title-1">Your order</span>
           <span className="flow__title-2">Your details</span>
           <span className="flow__title-3">Check and send</span>
@@ -249,20 +258,20 @@ export default function OrderFlow(props: OrderFlowProps) {
           {/* 1. Items */}
           <section className="flow__items" aria-labelledby="o-items-title">
             <div className="flow__num">
-              <span className="font-display" aria-hidden="true">1</span>
-              <h2 id="o-items-title" className="font-display">Your snacks and teas</h2>
+              <span className="flow__n" aria-hidden="true">01</span>
+              <h2 id="o-items-title" className="t-h3">Your snacks and teas</h2>
             </div>
             <div className="flow__lines">
               {lines.map((l) => (
                 <div className="flow__line" key={l.id}>
-                  <span className="font-display">{l.name}</span>
+                  <span className="flow__name">{l.name}</span>
                   <QtyControl id={l.id} name={l.name} />
                 </div>
               ))}
               {requests.map((r, i) => (
                 <div className="flow__line" key={`r${i}`}>
                   <span>
-                    <span className="font-display">{r.text}</span>
+                    <span className="flow__name">{r.text}</span>
                     <span className="flow__req"> · request, {r.qty}</span>
                   </span>
                   <button type="button" className="flow__remove" onClick={() => removeRequest(i)}>
@@ -271,7 +280,7 @@ export default function OrderFlow(props: OrderFlowProps) {
                 </div>
               ))}
             </div>
-            <a href="/snacks/" className="text-link">Add more</a>
+            <a href="/snacks/" className="text-link">+ Add more snacks or tea</a>
             <div className="field">
               <label htmlFor="o-extra">Something not on our menu? (optional)</label>
               <input
@@ -284,8 +293,8 @@ export default function OrderFlow(props: OrderFlowProps) {
           {/* 2. Details */}
           <section className="flow__details" aria-labelledby="o-details-title">
             <div className="flow__num">
-              <span className="font-display" aria-hidden="true">2</span>
-              <h2 id="o-details-title" className="font-display">When, how and who</h2>
+              <span className="flow__n" aria-hidden="true">02</span>
+              <h2 id="o-details-title" className="t-h3">When, how and who</h2>
             </div>
 
 
@@ -322,12 +331,16 @@ export default function OrderFlow(props: OrderFlowProps) {
               )}
               {stall && how === 'stall' && liveStalls.length > 1 && (
                 <div className="field field--inset">
-                  <label htmlFor="o-stall">Which event?</label>
-                  <select id="o-stall" value={stall.slug} onChange={(e) => setStallSlug(e.target.value)}>
-                    {liveStalls.map((s) => (
-                      <option key={s.slug} value={s.slug}>{s.name}, {s.dates}</option>
-                    ))}
-                  </select>
+                  <label id="o-stall-label" htmlFor="o-stall">Which event?</label>
+                  <Picker
+                    id="o-stall" labelId="o-stall-label" className="flow__picker"
+                    value={`${stall.name}, ${stall.dates}`}
+                    options={liveStalls.map((s) => `${s.name}, ${s.dates}`)}
+                    onChange={(v) => {
+                      const hit = liveStalls.find((s) => `${s.name}, ${s.dates}` === v);
+                      if (hit) setStallSlug(hit.slug);
+                    }}
+                  />
                 </div>
               )}
               <label className="radio">
@@ -377,8 +390,8 @@ export default function OrderFlow(props: OrderFlowProps) {
         {/* 3. Check and send */}
         <aside className="flow__card on-dark" aria-labelledby="o-send-title">
           <div className="flow__num">
-            <span className="font-display" aria-hidden="true">3</span>
-            <h2 id="o-send-title" className="font-display">Check and send</h2>
+            <span className="flow__n" aria-hidden="true">03</span>
+            <h2 id="o-send-title" className="t-h3">Check and send</h2>
           </div>
           <div className="flow__message" aria-live="polite">
             {message.split('\n\n').map((para, i) => (
@@ -393,7 +406,7 @@ export default function OrderFlow(props: OrderFlowProps) {
             href={link}
             target="_blank"
             rel="noopener"
-            className="btn btn--milktea btn--block"
+            className="btn btn--accent btn--block"
             aria-disabled={!ok || undefined}
             onClick={onSend}
           >
@@ -409,13 +422,13 @@ export default function OrderFlow(props: OrderFlowProps) {
       {/* Phone step buttons */}
       <div className="flow__bar">
         {step === 1 && (
-          <button type="button" className="btn btn--board btn--block" onClick={() => goTo(2)}>
+          <button type="button" className="btn btn--primary btn--block" onClick={() => goTo(2)}>
             Next: your details
           </button>
         )}
         {step === 2 && (
           <>
-            <button type="button" className="btn btn--board btn--block" onClick={toCheck}>
+            <button type="button" className="btn btn--primary btn--block" onClick={toCheck}>
               Next: check and send
             </button>
             <button type="button" className="text-link" onClick={() => goTo(1)}>

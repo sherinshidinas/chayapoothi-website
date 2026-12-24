@@ -1,282 +1,245 @@
 ---
-import { Image, getImage } from 'astro:assets';
+/**
+ * The menu as an editorial catalogue: an index, one feature spread for the snack
+ * we have our own photograph of, a numbered catalogue, the tea room, then a
+ * place to ask for anything else.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Qty from '../components/order/Qty.astro';
-import MenuItemCard from '../components/menu/MenuItemCard.astro';
-import StockTag from '../components/menu/StockTag.astro';
+import MenuPhoto from '../components/menu/MenuPhoto.astro';
+import SnackDialog from '../components/menu/SnackDialog.astro';
+import Teas from '../components/home/Teas.astro';
 import RequestForm from '../components/order/RequestForm';
-import { getItem, snacks, drinks } from '../data/menu';
-import { photos, snacksPage } from '../data/content';
+import { getItem, findItems, snacks, drinks } from '../data/menu';
+import { snacksPage, home } from '../data/content';
 
 const featured = getItem(snacksPage.featured);
 const ordered = [
-  ...snacksPage.order.map(getItem),
+  ...findItems(snacksPage.order).filter((s) => s.id !== featured.id),
   ...snacks.filter((s) => s.id !== featured.id && !snacksPage.order.includes(s.id)),
 ];
-const milk = getItem('milk');
-const munthiri = getItem('munthiri');
-const kappi = getItem('kappi');
-
-const [wide, round] = await Promise.all([
-  getImage({ src: featured.photo!.src, widths: [900, 1300, 1750], format: 'webp', quality: 72 }),
-  getImage({ src: photos.panPhone.src, widths: [480, 760, 1100], format: 'webp', quality: 72 }),
-]);
+const no = (n: number) => String(n).padStart(2, '0');
+const index = [
+  { href: '#snack-list', n: snacks.length, label: 'Malabar snacks' },
+  { href: '#drinks', n: drinks.length, label: 'Hot drinks' },
+  { href: '#ask', n: null, label: 'Ask for something else' },
+];
 ---
 
 <BaseLayout title="Snacks and tea" current="/snacks/" description="All 11 Chayapoothi Malabar snacks and 3 hot drinks. Choose what you like and send your order on WhatsApp.">
-  <section class="intro on-dark" aria-labelledby="page-title">
-    <div class="intro__text">
-      <h1 id="page-title" class="font-display">{snacksPage.title[0]}<br class="br" /> {snacksPage.title[1]}</h1>
-      <div class="intro__row">
-        <p>{snacksPage.intro}</p>
-        <div class="intro__links">
-          <a href="#snack-list" class="text-link">{snacks.length} snacks</a>
-          <a href="#teas" class="text-link">{drinks.length} hot drinks</a>
+  <!-- Masthead and index -->
+  <section class="mast surface-ivory" aria-labelledby="page-title">
+    <div class="wrap mast__grid">
+      <div class="mast__title">
+        <p class="kicker">{snacksPage.eyebrow}</p>
+        <h1 id="page-title" class="t-display" set:html={snacksPage.title} />
+      </div>
+      <div class="mast__side">
+        <p class="t-lead t-soft">{snacksPage.intro}</p>
+        <nav class="index" aria-label="On this page">
+          <ol>
+            {
+              index.map((x, i) => (
+                <li>
+                  <a href={x.href}>
+                    <span class="index__no" aria-hidden="true">{no(i + 1)}</span>
+                    <span class="index__label">{x.label}</span>
+                    {x.n !== null && <span class="index__count">{x.n}</span>}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Feature spread: our own photograph -->
+    <article class="wrap feature" aria-labelledby="feature-name">
+      <button type="button" class="feature__photo" data-dialog-open={`detail-${featured.id}`} aria-label={`See details of ${featured.name}`}>
+        <MenuPhoto item={featured} class="feature__img" widths={[640, 960, 1300, 1750]} sizes="(min-width: 768px) 58vw, 100vw" loading="eager" />
+      </button>
+      <div class="feature__text">
+        <span class="feature__no t-num" aria-hidden="true">01</span>
+        <p class="t-label feature__label">{snacksPage.featuredLabel} · Our own photograph</p>
+        <h2 id="feature-name" class="t-h1 feature__name">{featured.name}</h2>
+        <p class="t-lead t-soft feature__desc">{featured.description}</p>
+        <div class="feature__actions">
+          <Qty id={featured.id} eager />
+          <button type="button" class="more" data-dialog-open={`detail-${featured.id}`}>Details<span class="visually-hidden"> of {featured.name}</span></button>
         </div>
       </div>
-    </div>
-    <picture class="intro__pan" data-hero-pan>
-      <source media="(min-width: 1200px)" srcset={wide.srcSet.attribute} sizes="68vw" />
-      <img src={round.src} srcset={round.srcSet.attribute} sizes="116vw" alt={featured.photo!.alt}
-        width={photos.panPhone.src.width} height={photos.panPhone.src.height} fetchpriority="high" />
-    </picture>
-    <div class="intro__featured">
-      <h2 class="font-display">{featured.name}</h2>
-      <p>{featured.description}</p>
-      <Qty id={featured.id} tone="dark" eager />
+    </article>
+  </section>
+
+  <!-- The catalogue -->
+  <section id="snack-list" class="cat section surface-ivory" aria-labelledby="snacks-title">
+    <div class="wrap">
+      <header class="cat__head">
+        <h2 id="snacks-title" class="t-h1" set:html={snacksPage.snacksTitle} data-split />
+        <p class="t-small t-soft cat__note">{snacksPage.stockNote}</p>
+      </header>
+
+      <ol class="cat__grid">
+        {
+          ordered.map((item, i) => (
+            <li class="dish" data-reveal>
+              <button type="button" class="dish__photo" data-dialog-open={`detail-${item.id}`} aria-label={`See details of ${item.name}`}>
+                <MenuPhoto item={item} class="dish__img" widths={[320, 480, 720]} sizes="(min-width: 1200px) 28vw, 46vw" />
+              </button>
+              <div class="dish__text">
+                <span class="dish__no" aria-hidden="true">{no(i + 2)}</span>
+                <h3 class="dish__name">{item.name}</h3>
+                <p class="dish__desc">{item.description}</p>
+                <div class="dish__actions">
+                  <Qty id={item.id} />
+                  <button type="button" class="more dish__more" data-dialog-open={`detail-${item.id}`}>
+                    Details<span class="visually-hidden"> of {item.name}</span>
+                  </button>
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </section>
 
-  <section id="snack-list" class="grid" aria-label="Snacks">
-    {ordered.map((item, i) => <MenuItemCard item={item} flip={i % 2 === 1} />)}
-  </section>
+  <!-- The tea room (shared with the homepage) -->
+  <Teas id="drinks" eyebrow={home.teas.eyebrow} title={snacksPage.drinksTitle} intro={snacksPage.drinksIntro} />
 
-  <section class="ask" aria-labelledby="ask-title">
-    <div class="ask__text">
-      <h2 id="ask-title" class="font-display">{snacksPage.requestTitle}</h2>
-      <p>{snacksPage.requestText}</p>
+  <!-- Ask -->
+  <section id="ask" class="ask section surface-parchment" aria-labelledby="ask-title">
+    <div class="wrap ask__grid">
+      <div>
+        <p class="kicker">Not on the menu</p>
+        <h2 id="ask-title" class="t-h2 ask__title">{snacksPage.requestTitle}</h2>
+        <p class="t-soft ask__text">{snacksPage.requestText}</p>
+      </div>
+      <div class="ask__form">
+        <RequestForm client:visible />
+      </div>
     </div>
-    <RequestForm client:visible />
   </section>
 
-  <section id="teas" class="teas" aria-label="Hot drinks">
-    <article class="t-milk">
-      <div class="t-photo">
-        <Image src={milk.photo!.src} alt={milk.photo!.alt} widths={[480, 800]} sizes="(min-width: 1200px) 28vw, (min-width: 768px) 50vw, 100vw" />
-        {milk.photo!.stock && <StockTag class="t-tag" />}
-      </div>
-      <div class="t-text">
-        <h3 class="font-display">{milk.name}</h3>
-        <p>{milk.description}</p>
-        <Qty id={milk.id} />
-      </div>
-    </article>
-    <article class="t-munthiri on-dark">
-      <div class="t-glass">
-        <Image src={munthiri.photo!.src} alt={munthiri.photo!.alt} widths={[400, 700]} sizes="(min-width: 1200px) 47vw, 560px" />
-        {munthiri.photo!.stock && <StockTag class="t-tag" />}
-      </div>
-      <div class="t-text">
-        <h3 class="font-display">{munthiri.name}</h3>
-        <p>{munthiri.description}</p>
-        <Qty id={munthiri.id} tone="dark" />
-      </div>
-    </article>
-    <article class="t-kappi on-dark">
-      <div class="t-cup">
-        <Image src={kappi.photo!.src} alt={kappi.photo!.alt} widths={[260, 400, 600]} sizes="(min-width: 1200px) 28vw, 300px" />
-        {kappi.photo!.stock && <StockTag class="t-tag" />}
-      </div>
-      <h3 class="font-display">{kappi.name}</h3>
-      <p>{kappi.description}</p>
-      <Qty id={kappi.id} tone="dark" />
-    </article>
-  </section>
+  {[featured, ...ordered].map((item) => <SnackDialog item={item} />)}
 </BaseLayout>
 
 <script>
   import { wireDialogs } from '../scripts/dialogs';
-  import { startSnacksMotion } from '../scripts/motion';
   wireDialogs();
-  startSnacksMotion();
 </script>
 
 <style>
-  /* ---------- intro ---------- */
-  .intro { position: relative; display: flow-root; overflow: hidden; background: var(--color-board); color: var(--color-steam); }
-  .intro__text { padding: 32px 20px 0; }
-  h1 { font-size: 50px; line-height: 1; letter-spacing: -0.025em; }
-  .intro__row p { margin: 12px 0 0; }
-  .intro__links { display: flex; gap: 28px; }
-  .intro__pan { display: block; width: 116%; margin: 6px 0 0 -8%; }
-  .intro__pan img { display: block; width: 100%; height: auto; }
-  .intro__featured { position: relative; margin: -40px 20px 0; padding: 24px 0 40px; border-top: 2px solid var(--color-milktea); }
-  .intro__featured h2 { font-size: 36px; line-height: 1.02; letter-spacing: -0.02em; }
-  .intro__featured p { margin: 10px 0 18px; }
-  .intro__pan { height: 330px; overflow: hidden; }
-
-  /* ---------- snack grid ---------- */
-  .grid { background: var(--color-milktea); color: var(--color-board); padding: 28px 0 40px; display: flex; flex-direction: column; gap: 14px; overflow-x: clip; }
-  .grid :global(.card) { min-height: 232px; padding-right: 20px; display: flex; align-items: center; gap: 14px; }
-  .grid :global(.card--flip) { flex-direction: row-reverse; padding: 0 0 0 20px; }
-  .grid :global(.card__photo) { flex: none; width: 176px; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 12px; }
-  .grid :global(.card__photo img) { display: block; width: 100%; height: auto; }
-  .grid :global(.card--nophoto .card__photo) { width: 160px; margin-left: 12px; }
-  .grid :global(.card--flip.card--nophoto .card__photo) { margin: 0 12px 0 0; }
-  .grid :global(.card__text) { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
-  .grid :global(.card__text h3) { font-size: 27px; line-height: 1.05; letter-spacing: -0.015em; }
-  .grid :global(.card__text p) { margin: 8px 0 14px; font-size: 16px; line-height: 1.4; }
-
-  /* ---------- request ---------- */
-  .ask { background: var(--color-steam); color: var(--color-board); padding: 48px 20px; }
-  .ask h2 { font-size: 36px; line-height: 1.02; letter-spacing: -0.02em; }
-  .ask__text p { margin: 12px 0 0; }
-  .ask :global(.request__form) { margin-top: 24px; display: grid; grid-template-columns: 1fr 88px; gap: 20px 16px; align-items: end; }
-  .ask :global(.request__form label) { display: block; font-size: 16px; font-weight: 500; }
-  .ask :global(.request__form input) {
-    width: 100%; box-sizing: border-box; height: 52px; padding: 0;
-    border: 0; border-bottom: 2px solid var(--color-board); border-radius: 0; background: transparent;
+  /* Masthead */
+  .mast { padding: 32px 0 var(--section); }
+  .mast__grid { display: grid; gap: 28px; }
+  .mast__title h1 { margin-top: 18px; }
+  .index ol { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line-strong); }
+  .index a {
+    display: grid; grid-template-columns: 40px 1fr auto; align-items: baseline; gap: 12px;
+    padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none;
   }
+  .index__no { font: italic 400 1.0625rem/1 var(--font-serif); color: var(--color-clay-ink); }
+  .index__label { font: 400 1.5rem/1.15 var(--font-serif); letter-spacing: -0.01em; transition: translate 0.45s var(--ease-out), color 0.3s ease; }
+  .index__count { font-size: 0.8125rem; font-weight: 600; color: var(--color-ink-soft); font-variant-numeric: tabular-nums; }
+  .index a:hover .index__label { translate: 8px 0; font-style: italic; color: var(--color-clay-ink); }
+
+  /* Feature spread */
+  .feature { display: grid; gap: 28px; margin-top: 56px; }
+  .feature__photo { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; }
+  .feature__photo :global(.feature__img) { aspect-ratio: 4 / 5; }
+  .feature__photo :global(img) { transition: transform 1.4s var(--ease-out); }
+  .feature__photo:hover :global(img) { transform: scale(1.03); }
+  .feature__no { display: block; font-size: clamp(64px, 9vw, 128px); line-height: 0.8; color: var(--color-clay); }
+  .feature__label { margin-top: 20px; color: var(--color-clay-ink); }
+  .feature__name { margin-top: 10px; }
+  .feature__desc { margin-top: 16px; max-width: 24em; }
+  .feature__actions { display: flex; align-items: center; gap: 22px; margin-top: 28px; }
+  .more {
+    min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; color: inherit;
+    font-size: 0.875rem; font-weight: 600;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: var(--line-strong);
+  }
+  .more:hover { text-decoration-color: currentColor; }
+
+  /* Catalogue */
+  .cat { border-top: 1px solid var(--line); }
+  .cat__head { display: grid; gap: 16px; }
+  .cat__note { max-width: 30em; }
+  .cat__grid { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 40px 14px; }
+  .dish { display: flex; flex-direction: column; min-width: 0; }
+  .dish__photo { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; }
+  .dish__photo :global(.dish__img) { aspect-ratio: 4 / 5; }
+  .dish__photo :global(img) { transition: transform 1.1s var(--ease-out); }
+  .dish__photo:hover :global(img) { transform: scale(1.04); }
+  .dish__photo :global(.photo-gap__text) { max-width: 12em; font-size: 0.5625rem; text-align: center; }
+  .dish__text { display: flex; flex-direction: column; flex: 1; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-strong); }
+  .dish__no { font: italic 400 0.9375rem/1 var(--font-serif); color: var(--color-clay-ink); }
+  .dish__name { margin-top: 8px; font-size: 1.375rem; line-height: 1.1; letter-spacing: -0.01em; }
+  .dish__desc { display: none; margin-top: 8px; font-size: 0.875rem; line-height: 1.5; color: var(--color-ink-soft); }
+  .dish__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: auto; padding-top: 14px; }
+  .dish__more { display: none; }
+
+  /* Ask */
+  .ask__grid { display: grid; gap: 28px; }
+  .ask__title { margin-top: 16px; }
+  .ask__text { margin-top: 12px; max-width: 26em; }
+  .ask :global(.request__form) { display: grid; grid-template-columns: 1fr 88px; gap: 14px; align-items: end; }
+  .ask :global(.request__form label) { display: block; margin-bottom: 8px; font-size: 0.8125rem; font-weight: 600; color: var(--color-ink-soft); }
+  .ask :global(.request__form input) {
+    width: 100%; box-sizing: border-box; height: 52px; padding: 0 2px;
+    border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: transparent;
+    font: 400 1.375rem/1.2 var(--font-serif); color: var(--color-ink);
+  }
+  .ask :global(.request__form input:focus) { outline: none; border-bottom-color: var(--color-ink); box-shadow: 0 1px 0 var(--color-ink); }
+  .ask :global(.request__form input[aria-invalid='true']) { border-bottom-color: var(--color-maroon); }
   .ask :global(.request__form .btn) { grid-column: 1 / -1; }
-  .ask :global(.request__list) { list-style: none; margin: 20px 0 0; padding: 0; border-top: 2px solid var(--color-board); }
+  .ask :global(.request__list) { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--line); }
   .ask :global(.request__list li) {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    min-height: 60px; border-bottom: 1px solid rgba(58, 36, 48, .25); font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px;
+    border-bottom: 1px solid var(--line); font: 400 1.25rem/1.2 var(--font-serif);
   }
   .ask :global(.request__list button) {
-    width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; cursor: pointer; color: inherit;
+    display: flex; align-items: center; justify-content: center; transition: background-color 0.2s ease;
+  }
+  .ask :global(.request__list button:hover) { background: rgba(42, 24, 32, 0.07); }
+
+  @media (min-width: 560px) {
+    .dish__desc { display: block; }
+    .dish__more { display: inline-block; }
+    .cat__grid { gap: 48px 20px; }
   }
 
-  /* ---------- teas ---------- */
-  .teas { display: flex; flex-direction: column; overflow-x: clip; }
-  .teas h3 { line-height: .98; letter-spacing: -0.025em; }
-  .teas article p { margin: 14px 0 22px; line-height: 1.45; }
-  .t-text { display: flex; flex-direction: column; align-items: flex-start; }
-  .t-munthiri {
-    order: 1; position: relative; height: 640px; overflow: hidden; box-sizing: border-box;
-    background: var(--color-munthiri); color: var(--color-steam); padding: 48px 20px;
-  }
-  .t-munthiri .t-text { position: relative; z-index: 1; }
-  .t-munthiri h3 { font-size: 72px; }
-  .t-munthiri p { max-width: 19em; }
-  .t-glass { position: absolute; left: 50%; bottom: -10px; width: 400px; margin-left: -200px; }
-  .t-glass img { display: block; width: 100%; height: auto; }
-  .t-milk { order: 2; background: var(--color-steam); color: var(--color-board); }
-  .t-photo { position: relative; }
-  .t-photo img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: 50% 62%; }
-  .t-milk .t-text { padding: 28px 20px 56px; }
-  .t-milk h3, .t-kappi h3 { font-size: 44px; }
-  .t-kappi {
-    order: 3; position: relative; background: var(--color-board); color: var(--color-steam);
-    padding: 190px 20px 52px; display: flex; flex-direction: column; align-items: flex-start;
-  }
-  .t-cup { position: absolute; right: -36px; top: -64px; width: 250px; }
-  .t-cup img { display: block; width: 100%; height: auto; }
-  .t-kappi h3 { position: relative; }
-  .teas :global(.t-tag) { right: 12px; bottom: 12px; }
-  .t-glass :global(.t-tag) { bottom: 40px; left: 50%; right: auto; transform: translateX(-50%); }
-  .t-cup :global(.t-tag) { right: 48px; bottom: 30px; }
-
-  .br { display: inline; }
-
-  /* ---------- tablet ---------- */
   @media (min-width: 768px) {
-    .intro__text { padding: 56px var(--pad) 0; }
-    h1 { font-size: calc(92 * var(--t)); }
-    .br { display: none; }
-    .intro__row { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
-    .intro__row p { margin: 0; font-size: 20px; }
-    .intro__links { flex: none; }
-    .intro__pan { width: 114%; margin: 28px 0 0 -7%; height: calc(470 * var(--t)); }
-    .intro__featured { margin: -60px var(--pad) 0; padding: 28px 0 56px; display: grid; grid-template-columns: 1fr auto; column-gap: 32px; align-items: end; }
-    .intro__featured h2 { font-size: calc(48 * var(--t)); grid-column: 1; }
-    .intro__featured p { grid-column: 1; margin-bottom: 0; }
-    .intro__featured :global(astro-island) { grid-column: 2; grid-row: 1 / 3; }
+    .mast { padding-top: 48px; }
+    .mast__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
+    .mast__title { grid-column: 1 / span 6; }
+    .mast__side { grid-column: 8 / span 5; }
+    .feature { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; margin-top: 72px; }
+    .feature__photo { grid-column: 1 / span 7; }
+    .feature__text { grid-column: 8 / span 5; padding-bottom: 8px; }
 
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 48px 0 calc(40px + 250px); }
-    .grid :global(.card), .grid :global(.card--flip) {
-      flex-direction: column; align-items: stretch; gap: 16px; min-height: 0; height: 580px; padding: 0;
-    }
-    .grid :global(.card--flip) { transform: translateY(250px); }
-    .grid :global(.card__photo) { width: calc(290 * var(--t)); height: 330px; margin: 0 0 0 20px; display: flex; align-items: flex-end; }
-    .grid :global(.card--flip .card__photo) { margin: 0 20px 0 auto; }
-    .grid :global(.card--nophoto .card__photo), .grid :global(.card--flip.card--nophoto .card__photo) { width: 280px; margin-left: 48px; margin-right: 0; }
-    .grid :global(.card__text) { padding: 0 24px 0 var(--pad); }
-    .grid :global(.card--flip .card__text) { padding: 0 var(--pad) 0 24px; }
-    .grid :global(.card__text h3) { font-size: calc(32 * var(--t)); }
-    .grid :global(.card__text p) { margin: 10px 0 16px; font-size: 17px; line-height: 1.5; }
+    .cat__head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
+    .cat__head h2 { grid-column: 1 / span 7; }
+    .cat__note { grid-column: 8 / span 5; }
+    .cat__grid { gap: 64px var(--gap); margin-top: 56px; }
+    .dish__name { font-size: 1.75rem; }
 
-    .ask { padding: 72px var(--pad); }
-    .ask h2 { font-size: calc(48 * var(--t)); }
-    .ask :global(.request__form) { grid-template-columns: 3fr 1fr auto; gap: 24px; }
+    .ask__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
+    .ask__grid > div:first-child { grid-column: 1 / span 5; }
+    .ask__form { grid-column: 7 / span 6; }
+    .ask :global(.request__form) { grid-template-columns: 1fr 96px auto; }
     .ask :global(.request__form .btn) { grid-column: auto; }
-
-    .teas { display: grid; grid-template-columns: 1fr 1fr; }
-    .t-munthiri { grid-column: 1 / -1; height: calc(740 * var(--t)); padding: 64px var(--pad); }
-    .t-munthiri h3 { font-size: calc(108 * var(--t)); }
-    .t-glass { width: calc(560 * var(--t)); margin-left: calc(-280 * var(--t)); }
-    .t-kappi { order: 2; padding: calc(270 * var(--t)) 32px 56px var(--pad); }
-    .t-cup { left: calc(70 * var(--t)); right: auto; top: calc(-60 * var(--t)); width: calc(296 * var(--t)); }
-    .t-milk { order: 3; }
-    .t-photo img { height: 280px; object-position: 50% 64%; }
-    .t-milk .t-text { padding: 32px var(--pad) 56px 32px; }
-    .t-milk h3, .t-kappi h3 { font-size: calc(46 * var(--t)); }
   }
-
-  /* ---------- desktop ---------- */
   @media (min-width: 1200px) {
-    .intro { height: calc(700 * var(--u)); }
-    .intro__pan {
-      position: absolute; left: calc(-190 * var(--u)); top: 0; margin: 0;
-      width: auto; height: 100%; overflow: visible;
-    }
-    .intro__pan img { width: auto; height: 100%; max-width: none; }
-    .intro__text { position: absolute; left: 53%; right: var(--pad); top: calc(72 * var(--u)); padding: 0; z-index: 1; }
-    .br { display: inline; }
-    .intro__row { display: block; margin: 0; }
-    .intro__row p { margin: 22px 0 6px; font-size: 22px; }
-    .intro__featured {
-      position: absolute; left: 53%; right: var(--pad); bottom: calc(64 * var(--u)); margin: 0; padding: 28px 0 0;
-      display: block;
-    }
-    .intro__featured h2 { font-size: calc(56 * var(--u)); }
-    .intro__featured p { margin: 14px 0 22px; font-size: 20px; max-width: 20em; }
-
-    .grid { padding: 64px 0 calc(72px + 150 * var(--u)); }
-    .grid :global(.card), .grid :global(.card--flip) {
-      flex-direction: row; align-items: center; gap: 32px; height: calc(430 * var(--u));
-    }
-    .grid :global(.card) { padding-right: 28px; }
-    .grid :global(.card--flip) { flex-direction: row-reverse; padding: 0 0 0 44px; transform: translateY(calc(150 * var(--u))); }
-    .grid :global(.card__photo), .grid :global(.card--flip .card__photo) {
-      width: calc(370 * var(--u)); height: auto; margin: 0; display: block;
-    }
-    .grid :global(.card--nophoto .card__photo) { width: calc(340 * var(--u)); margin-left: 36px; }
-    .grid :global(.card--flip.card--nophoto .card__photo) { margin: 0 36px 0 0; }
-    .grid :global(.card__text), .grid :global(.card--flip .card__text) { padding: 0; }
-    .grid :global(.card__text h3) { font-size: calc(42 * var(--u)); }
-    .grid :global(.card__text p) { margin: 12px 0 20px; font-size: 18px; max-width: 17em; }
-
-    .ask { padding: 96px var(--pad); display: flex; gap: calc(80 * var(--u)); align-items: flex-end; }
-    .ask__text { flex: 0 0 calc(480 * var(--u)); }
-    .ask h2 { font-size: calc(56 * var(--u)); }
-    .ask__text p { margin-top: 16px; font-size: 20px; }
-    .ask :global(.request) { flex: 1 1 0; }
-    .ask :global(.request__form input) { height: 56px; font-size: 20px; }
-
-    .teas { grid-template-columns: 28% 44% 28%; grid-template-rows: calc(900 * var(--u)); }
-    .t-milk { order: 1; display: flex; flex-direction: column; }
-    .t-photo img { height: calc(540 * var(--u)); object-position: 60% 60%; }
-    .t-milk .t-text { padding: 40px 40px 0 var(--pad); }
-    .t-milk h3 { font-size: calc(56 * var(--u)); }
-    .t-munthiri { order: 2; grid-column: auto; height: auto; padding: calc(72 * var(--u)) 56px; }
-    .t-munthiri h3 { font-size: calc(108 * var(--u)); }
-    .t-glass { width: calc(680 * var(--u)); margin-left: calc(-340 * var(--u)); }
-    .t-kappi { order: 3; padding: calc(580 * var(--u)) var(--pad) 0 48px; }
-    .t-cup { left: auto; right: calc(-60 * var(--u)); top: calc(96 * var(--u)); width: calc(400 * var(--u)); }
-    .t-kappi h3 { font-size: calc(50 * var(--u)); }
-    .teas article p { font-size: 19px; }
-    .t-cup :global(.t-tag) { right: calc(110 * var(--u)); bottom: calc(40 * var(--u)); }
+    .feature__photo :global(.feature__img) { aspect-ratio: 5 / 4; }
+    .feature__text { grid-column: 9 / span 4; }
+    .cat { padding-bottom: calc(var(--section) + 64px); }
+    .cat__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 88px 40px; margin-top: 80px; }
+    /* A gentle drop down the middle column gives the catalogue rhythm (translate, so GSAP's transform is free). */
+    .dish:nth-child(3n + 2) { translate: 0 64px; }
+    .dish__name { font-size: 2rem; }
   }
 </style>

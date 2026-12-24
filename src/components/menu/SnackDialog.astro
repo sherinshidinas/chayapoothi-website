@@ -1,13 +1,11 @@
 ---
 /**
- * Detail view of one menu item, opened from its photo. Native <dialog>:
+ * Detail view of one menu item, opened from its photo or name. Native <dialog>:
  * focus is trapped, Escape closes it, and the page behind is inert.
  */
-import { Image } from 'astro:assets';
 import { X } from 'lucide-react';
 import QtyControl from '../order/QtyControl';
-import PhotoToCome from './PhotoToCome.astro';
-import StockTag from './StockTag.astro';
+import MenuPhoto from './MenuPhoto.astro';
 import type { MenuItem } from '../../data/types';
 
 interface Props {
@@ -17,29 +15,19 @@ const { item } = Astro.props;
 ---
 
 <dialog class="snack-dialog" id={`detail-${item.id}`} aria-labelledby={`detail-${item.id}-title`}>
-  <div class="snack-dialog__photo">
-    {
-      item.photo ? (
-        <>
-          <Image src={item.photo.src} alt={item.photo.alt} widths={[400, 700]} sizes="(min-width: 768px) 50vw, 100vw" loading="lazy" />
-          {item.photo.stock && <StockTag class="snack-dialog__tag" />}
-        </>
-      ) : (
-        <PhotoToCome />
-      )
-    }
-  </div>
+  <MenuPhoto item={item} class="snack-dialog__photo" widths={[480, 800, 1100]} sizes="(min-width: 768px) 52vw, 100vw" />
   <div class="snack-dialog__body">
     <button type="button" class="snack-dialog__close" data-dialog-close aria-label="Close">
-      <X size={26} strokeWidth={2} aria-hidden="true" />
+      <X size={22} strokeWidth={1.75} aria-hidden="true" />
     </button>
-    <h2 id={`detail-${item.id}-title`} class="font-display">{item.name}</h2>
-    <p>{item.description}</p>
+    <p class="t-label t-accent">{item.kind === 'drink' ? 'Hot drink' : 'Malabar snack'}</p>
+    <h2 id={`detail-${item.id}-title`} class="t-h2" style="margin-top:12px">{item.name}</h2>
+    <p class="t-lead t-soft">{item.description}</p>
     <div class="snack-dialog__allergy">
-      <strong>Ingredients and allergies</strong><br />
+      <strong>Ingredients and allergies</strong>
       {item.allergens ? item.allergens : <span class="tbc">[To be confirmed]</span>}
       {' '}If you have an allergy, please ask us on WhatsApp before you order.
     </div>
-    <QtyControl client:visible id={item.id} name={item.name} available={item.available} />
+    <div><QtyControl client:visible id={item.id} name={item.name} available={item.available} /></div>
   </div>
 </dialog>

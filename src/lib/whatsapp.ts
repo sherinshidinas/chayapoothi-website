@@ -118,8 +118,14 @@ export type EnquiryErrors = Partial<Record<'org' | 'eventName' | 'place' | 'date
 
 export function validateEnquiry(q: Enquiry): EnquiryErrors {
   const e: EnquiryErrors = {};
+  const say = {
+    org: 'Tell us who is organising the event',
+    eventName: 'Add the name of the event',
+    place: 'Add the venue and city',
+    date: 'Add a date, or write “to be decided”',
+  } as const;
   (['org', 'eventName', 'place', 'date'] as const).forEach((k) => {
-    if (!q[k].trim()) e[k] = 'Please fill this in';
+    if (!q[k].trim()) e[k] = say[k];
   });
   return e;
 }

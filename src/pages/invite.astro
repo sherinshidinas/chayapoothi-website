@@ -1,5 +1,10 @@
 ---
+/**
+ * Invite us: a night masthead with our own photo of the team serving, three
+ * plain facts for organisers, then the enquiry letter and its WhatsApp message.
+ */
 import { Image } from 'astro:assets';
+import { ArrowDown } from 'lucide-react';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import InviteForm from '../components/invite/InviteForm';
 import { business } from '../data/business';
@@ -19,76 +24,103 @@ const beenText = !joined
       ? `${joined} in ${cities[0]}`
       : `${joined}, ${names.length === 2 ? 'both' : 'all'} in ${cities[0]}`;
 const needs = business.stallNeeds;
+const photo = photos.teamServing;
 ---
 
-<BaseLayout title="Invite us" current="/invite/" orderBar={false} description="Invite Chayapoothi to your flea market, exhibition, food festival or other event. Send us the details on WhatsApp.">
-  <section class="hero" aria-labelledby="page-title">
-    <div class="hero__text">
-      <h1 id="page-title" class="font-display">{invitePage.title}</h1>
-      <p>{invitePage.intro}</p>
+<BaseLayout title="Invite us" current="/invite/" headerTone="dark" orderBar={false} description="Invite Chayapoothi to your flea market, exhibition, food festival or other event. Send us the details on WhatsApp.">
+  <section class="hero surface-night" aria-labelledby="page-title">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="kicker">{invitePage.eyebrow}</p>
+        <h1 id="page-title" class="t-display hero__title" set:html={invitePage.title} />
+        <p class="t-lead hero__intro">{invitePage.intro}</p>
+        <a href="#enquiry" class="btn btn--accent hero__go">Start your enquiry <ArrowDown size={18} aria-hidden="true" /></a>
+      </div>
+      <figure class="hero__visual">
+        <div class="arch-frame hero__frame">
+          <div class="arch hero__arch">
+            <Image src={photo.src} alt={photo.alt} widths={[400, 640, 960, 1238]} sizes="(min-width: 1200px) 34vw, (min-width: 768px) 40vw, 86vw" loading="eager" fetchpriority="high" />
+          </div>
+        </div>
+        <figcaption class="hero__cap">Serving at the stall</figcaption>
+      </figure>
     </div>
-    <Image src={photos.teamServing.src} alt={photos.teamServing.alt} widths={[400, 600, 960]} sizes="(min-width: 1200px) 34vw, (min-width: 768px) 40vw, 100vw" class="hero__photo" loading="eager" />
-    <div class="facts">
+
+    <dl class="wrap facts">
       <div>
-        <h2>What we bring</h2>
-        <p>{invitePage.facts.bring}</p>
+        <dt class="t-label">What we bring</dt>
+        <dd>{invitePage.facts.bring}</dd>
       </div>
       {
         beenText && (
           <div>
-            <h2>Where we’ve been</h2>
-            <p>{beenText}</p>
+            <dt class="t-label">Where we’ve been</dt>
+            <dd>{beenText}</dd>
           </div>
         )
       }
       <div>
-        <h2>What we need</h2>
-        <p class:list={{ tbc: !needs.value }}>{needs.value ?? needs.placeholder}</p>
+        <dt class="t-label">What we need</dt>
+        <dd class:list={{ tbc: !needs.value }}>{needs.value ?? needs.placeholder}</dd>
       </div>
-    </div>
+    </dl>
   </section>
 
-  <section id="enquiry" class="form-area" aria-label="Event enquiry">
-    <InviteForm
-      client:load
-      eventTypes={[...invitePage.eventTypes]}
-      audienceSizes={[...invitePage.audienceSizes]}
-      sendNote={orderCopy.sendNote}
-      whatsappDisplay={business.whatsapp.display}
-    />
+  <section id="enquiry" class="form-area section surface-ivory" aria-labelledby="enquiry-title">
+    <div class="wrap">
+      <header class="form-area__head">
+        <div>
+          <p class="kicker">Your enquiry</p>
+          <h2 id="enquiry-title" class="t-h1 form-area__title" set:html={invitePage.formTitle} />
+        </div>
+        <p class="t-soft">{invitePage.formIntro}</p>
+      </header>
+      <InviteForm
+        client:load
+        eventTypes={[...invitePage.eventTypes]}
+        audienceSizes={[...invitePage.audienceSizes]}
+        sendNote={orderCopy.sendNote}
+        whatsappDisplay={business.whatsapp.display}
+      />
+    </div>
   </section>
 </BaseLayout>
 
 <style>
-  .hero { background: var(--color-milktea); color: var(--color-board); padding: 40px 20px 48px; }
-  h1 { font-size: 50px; line-height: .98; letter-spacing: -0.03em; }
-  .hero__text p { margin: 18px 0 0; }
-  .hero__photo { display: block; width: 100%; height: 300px; margin-top: 28px; object-fit: cover; }
-  .facts { margin-top: 32px; display: flex; flex-direction: column; gap: 20px; }
-  .facts div { border-top: 2px solid var(--color-board); padding-top: 14px; }
-  .facts h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
-  .facts p { margin: 0; }
-  .form-area { background: var(--color-steam); padding: 48px 20px 64px; }
+  .hero {
+    padding: calc(var(--header-h) + 36px) 0 64px;
+    background: radial-gradient(ellipse 50% 60% at 80% 30%, rgba(122, 31, 61, 0.45), transparent 70%), var(--grain-dark), var(--color-night);
+  }
+  .hero__grid { display: grid; gap: 48px; }
+  .hero__title { margin-top: 18px; color: var(--color-steam); }
+  .hero__intro { margin-top: 20px; max-width: 28em; color: rgba(240, 228, 224, 0.78); }
+  .hero__go { margin-top: 32px; }
+  .hero__visual { margin: 0; width: min(86%, 440px); margin-inline: auto; }
+  .hero__arch { aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-board-deep); }
+  .hero__arch :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .hero__cap { margin-top: 14px; font: italic 400 1rem/1.3 var(--font-serif); color: rgba(240, 228, 224, 0.7); text-align: center; }
+
+  .facts { display: grid; gap: 22px; margin-top: 56px; padding-top: 28px; border-top: 1px solid rgba(196, 139, 95, 0.3); }
+  .facts dt { color: var(--color-copper); }
+  .facts dd { margin: 10px 0 0; max-width: 26em; color: rgba(240, 228, 224, 0.86); }
+  .facts dd.tbc { color: var(--color-milktea); }
+
+  .form-area { scroll-margin-top: var(--header-h); }
+  .form-area__head { display: grid; gap: 16px; margin-bottom: 48px; }
+  .form-area__title { margin-top: 16px; }
+  .form-area__head p { max-width: 30em; }
 
   @media (min-width: 768px) {
-    .hero { position: relative; padding: 72px var(--pad) 64px; }
-    .hero__text { width: calc(100% - 40% - 32px); }
-    h1 { font-size: calc(72 * var(--t)); }
-    .hero__text p { font-size: 20px; }
-    .hero__photo { position: absolute; right: var(--pad); top: 72px; width: 38%; height: calc(400 * var(--t)); margin: 0; }
-    .facts { margin-top: calc(120 * var(--t)); flex-direction: row; gap: 32px; }
-    .facts div { flex: 1 1 0; }
-    .form-area { padding: 80px var(--pad) 96px; }
+    .hero { padding-top: calc(var(--header-h) + 56px); }
+    .hero__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
+    .hero__text { grid-column: 1 / span 7; }
+    .hero__visual { grid-column: 8 / span 5; width: 88%; }
+    .facts { grid-template-columns: repeat(3, 1fr); gap: var(--gap); margin-top: 72px; }
+    .form-area__head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; margin-bottom: 64px; }
+    .form-area__head > div { grid-column: 1 / span 7; }
+    .form-area__head p { grid-column: 8 / span 5; }
   }
-
   @media (min-width: 1200px) {
-    .hero { padding: calc(88 * var(--u)) var(--pad) calc(72 * var(--u)); }
-    .hero__text { width: calc(100% - 600 * var(--u)); }
-    h1 { font-size: calc(104 * var(--u)); }
-    .hero__text p { margin-top: 28px; font-size: 22px; max-width: 27em; line-height: 1.45; }
-    .hero__photo { top: calc(88 * var(--u)); width: calc(480 * var(--u)); height: calc(440 * var(--u)); }
-    .facts { margin-top: calc(112 * var(--u)); gap: 40px; }
-    .facts h2 { font-size: 20px; margin-bottom: 6px; }
-    .form-area { padding: calc(104 * var(--u)) var(--pad) 120px; }
+    .hero__visual { grid-column: 8 / span 4; width: 100%; }
   }
 </style>

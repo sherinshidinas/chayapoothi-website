@@ -1,53 +1,101 @@
 ---
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import Logo from '../brand/Logo.astro';
 import { business } from '../../data/business';
-import { nav } from '../../data/content';
+import { footer, nav } from '../../data/content';
+
+const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer on-dark">
-  <div class="site-footer__brand">
-    <a href="/" aria-label="Chayapoothi home" class="site-footer__logo"><Logo class="site-footer__mark" /></a>
-    <p>{business.tagline}<span class="site-footer__place"><br />{business.basedIn}</span></p>
-  </div>
-  <nav aria-label="Footer" class="site-footer__nav">
-    {nav.map((l) => <a href={l.href}>{l.label}</a>)}
-  </nav>
-  <div class="site-footer__contact">
-    <a href={`https://wa.me/${business.whatsapp.number}`} rel="noopener">WhatsApp {business.whatsapp.display}</a>
-    <a href={business.instagram.url} rel="noopener">Instagram {business.instagram.handle}</a>
-    <p class="site-footer__place-phone">{business.basedIn}</p>
+<footer class="site-footer surface-night">
+  <div class="wrap">
+    <div class="ornament site-footer__ornament" aria-hidden="true"><span></span></div>
+
+    <div class="site-footer__lead">
+      <p class="site-footer__line" set:html={footer.line} data-split />
+      <div class="site-footer__ctas">
+        <a href="/snacks/" class="btn btn--accent">Pre-order snacks</a>
+        <a href="/invite/" class="btn btn--ghost">Invite us to your event</a>
+      </div>
+    </div>
+
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" aria-label="Chayapoothi home" class="site-footer__logo"><Logo class="site-footer__mark" /></a>
+        <p class="t-small t-soft">{footer.roots}</p>
+      </div>
+
+      <nav aria-label="Footer" class="site-footer__col">
+        <p class="t-label">Visit</p>
+        <ul>
+          {nav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          <li><a href="/order/">Your order</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-footer__col">
+        <p class="t-label">Talk to us</p>
+        <ul>
+          <li>
+            <a href={`https://wa.me/${business.whatsapp.number}`} rel="noopener" target="_blank">
+              WhatsApp <span class="t-soft">{business.whatsapp.display}</span><ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          </li>
+          <li>
+            <a href={business.instagram.url} rel="noopener" target="_blank">
+              Instagram <span class="t-soft">{business.instagram.handle}</span><ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__base t-small">
+      <p>© {year} {business.name} · {business.tagline}</p>
+      <p>{footer.photoNote}</p>
+      <a href="#main" class="site-footer__top">Back to top <ArrowUp size={14} strokeWidth={1.75} aria-hidden="true" /></a>
+    </div>
   </div>
 </footer>
 
 <style>
-  .site-footer {
-    background: var(--color-maroon); color: var(--color-steam);
-    padding: 40px 20px 104px; /* room for the phone order bar */
+  .site-footer { padding: 56px 0 104px; /* room for the phone order pill */ }
+  .site-footer__ornament { margin-bottom: 48px; }
+  .site-footer__lead { display: grid; gap: 32px; padding-bottom: 56px; }
+  .site-footer__line {
+    max-width: 13em; font: 400 clamp(2.5rem, 1.8rem + 3vw, 4.5rem)/1 var(--font-serif); letter-spacing: -0.015em;
   }
-  .site-footer__logo { display: block; width: fit-content; }
-  .site-footer__mark { display: block; width: 200px; height: 68px; }
-  .site-footer__brand p { margin: 16px 0 18px; }
-  .site-footer__place { display: none; }
-  .site-footer__nav { display: none; }
-  .site-footer__contact { display: flex; flex-direction: column; }
-  .site-footer a { text-decoration: none; padding: 11px 0; text-underline-offset: 8px; text-decoration-thickness: 2px; white-space: nowrap; }
-  .site-footer a:hover { text-decoration-line: underline; }
-  .site-footer__contact a { width: fit-content; }
-  .site-footer__place-phone { margin: 14px 0 0; font-size: 15px; }
+  .site-footer__line :global(em) { color: var(--color-milktea); }
+  .site-footer__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .site-footer__grid { display: grid; gap: 36px; padding: 40px 0; border-top: 1px solid var(--line-dark); }
+  .site-footer__logo { display: block; width: fit-content; color: var(--color-steam); }
+  .site-footer__mark { display: block; width: 132px; height: 46px; }
+  .site-footer__brand p { margin-top: 16px; max-width: 24em; }
+  .site-footer__col .t-label { color: var(--color-copper); }
+  .site-footer__col ul { list-style: none; margin: 14px 0 0; padding: 0; }
+  .site-footer__col a {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 0;
+    text-decoration: none; font-size: 0.9375rem; color: rgba(240, 228, 224, 0.88);
+    transition: color 0.25s ease;
+  }
+  .site-footer__col a:hover { color: var(--color-milktea); }
+  .site-footer__base {
+    display: flex; flex-direction: column; gap: 6px;
+    padding-top: 24px; border-top: 1px solid var(--line-dark); color: rgba(240, 228, 224, 0.58);
+  }
+  .site-footer__top { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: rgba(240, 228, 224, 0.8); text-decoration: none; }
+  .site-footer__top:hover { color: var(--color-milktea); }
 
   @media (min-width: 768px) {
-    .site-footer {
-      padding: 56px var(--pad) 112px; font-size: 17px; /* room for the floating order pill */
-      display: flex; align-items: flex-end; justify-content: space-between; gap: 40px;
-    }
-    .site-footer__mark { width: 220px; height: 75px; }
-    .site-footer__brand p { margin: 18px 0 0; font-size: 18px; }
-    .site-footer__place { display: inline; }
-    .site-footer__place-phone { display: none; }
-    .site-footer__nav { display: flex; flex-direction: column; }
+    .site-footer { padding: 88px 0 40px; }
+    .site-footer__lead { grid-template-columns: 1fr auto; align-items: end; padding-bottom: 72px; }
+    .site-footer__ctas { flex-direction: column; align-items: stretch; }
+    .site-footer__grid { grid-template-columns: 1.6fr 1fr 1fr; gap: var(--gap); padding: 48px 0 64px; }
+    .site-footer__base { flex-direction: row; align-items: center; gap: 32px; }
+    .site-footer__top { margin-left: auto; }
   }
   @media (min-width: 1200px) {
-    .site-footer { padding: 64px var(--pad) 116px; }
-    .site-footer__mark { width: 260px; height: 89px; }
+    .site-footer { padding-top: 112px; }
+    .site-footer__mark { width: 150px; height: 52px; }
   }
 </style>

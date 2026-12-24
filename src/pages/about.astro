@@ -1,8 +1,14 @@
 ---
+/**
+ * About: who we are (our own team photograph), the route from Wayanad, where
+ * we are rooted, to Kochi, where we are based, then our story and how to reach us.
+ * The two landscape photographs are stock images of the places, labelled as such.
+ */
 import { Image } from 'astro:assets';
+import { ArrowUpRight } from 'lucide-react';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { business } from '../data/business';
-import { aboutPage, photos } from '../data/content';
+import { aboutPage, home, photos } from '../data/content';
 
 const contacts = [
   { label: 'WhatsApp', value: business.whatsapp.display, href: `https://wa.me/${business.whatsapp.number}`, tbc: false },
@@ -15,100 +21,189 @@ const contacts = [
     tbc: !business.email.value,
   },
 ];
+const { kochi, wayanad } = aboutPage.places;
+// Coordinates come from the homepage story data, so they are written once.
+const coords = Object.fromEntries(home.story.places.map((p) => [p.name, p.coords]));
+const stops = [
+  { ...wayanad, photo: photos.wayanad, coords: coords[wayanad.name] },
+  { ...kochi, photo: photos.kochi, coords: coords[kochi.name] },
+];
 ---
 
-<BaseLayout title="About" current="/about/" bg="maroon" description="Chayapoothi is a Malabar snacks and tea brand based in Kochi, rooted in Wayanad, Kerala.">
-  <section class="hero on-dark" aria-labelledby="page-title">
-    <h1 id="page-title" class="font-display">{aboutPage.title}</h1>
-    <Image src={photos.team.src} alt={photos.team.alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 50vw, 100vw" class="hero__photo" loading="eager" />
+<BaseLayout title="About" current="/about/" description="Chayapoothi is a Malabar snacks and tea brand based in Kochi, rooted in Wayanad, Kerala.">
+  <!-- Masthead -->
+  <section class="mast surface-ivory" aria-labelledby="page-title">
+    <div class="wrap mast__grid">
+      <div class="mast__title">
+        <p class="kicker">{aboutPage.eyebrow}</p>
+        <h1 id="page-title" class="t-display" set:html={aboutPage.title} />
+      </div>
+      <p class="t-lead t-soft mast__lead">{aboutPage.rootsText}</p>
+    </div>
+    <figure class="wrap team">
+      <div class="team__photo" data-reveal-img>
+        <Image src={photos.team.src} alt={photos.team.alt} widths={[640, 960, 1202]} sizes="(min-width: 1200px) 66vw, 100vw" loading="eager" />
+      </div>
+      <figcaption class="team__cap">
+        <span class="t-num">The team</span>
+        <span class="t-small t-soft">At our stall. Every photograph of us on this site is our own.</span>
+      </figcaption>
+    </figure>
   </section>
 
-  <section class="roots" aria-labelledby="roots-title">
-    <h2 id="roots-title" class="font-display">{aboutPage.rootsTitle[0]}<br /> {aboutPage.rootsTitle[1]}</h2>
-    <div class="roots__body">
-      <Image src={photos.stallDay.src} alt={photos.stallDay.alt} widths={[400, 700, 930]} sizes="(min-width: 768px) 46vw, 100vw" class="roots__photo" />
-      <div class="roots__text">
-        <p class="roots__lead font-display">{aboutPage.rootsText}</p>
-        <p class:list={{ tbc: !aboutPage.story.value }}>{aboutPage.story.value ?? aboutPage.story.placeholder}</p>
-        <div class="roots__tocome" role="img" aria-label={aboutPage.wayanadPhoto.placeholder}>{aboutPage.wayanadPhoto.placeholder}</div>
+  <!-- The route: Wayanad to Kochi -->
+  <section class="route surface-night arch-top" aria-labelledby="route-title" data-arch-rise>
+    <div class="wrap">
+      <header class="route__head">
+        <p class="kicker">Two places</p>
+        <h2 id="route-title" class="t-h1 route__title" data-split>
+          {aboutPage.rootsTitle[0]} <em>{aboutPage.rootsTitle[1]}</em>
+        </h2>
+      </header>
+
+      <ol class="stops">
+        {
+          stops.map((s, i) => (
+            <li class:list={['stop', `stop--${i + 1}`]}>
+              <figure class:list={['stop__photo', { arch: i === 0 }]} data-reveal-img>
+                <Image src={s.photo.src} alt={s.photo.alt} widths={[400, 700, 1000, 1400]} sizes="(min-width: 1200px) 34vw, (min-width: 768px) 44vw, 90vw" />
+                <span class="stock-tag">Stock image</span>
+              </figure>
+              <div class="stop__text" data-reveal>
+                <p class="t-label stop__role">{s.label}</p>
+                <h3 class="stop__name">{s.name}</h3>
+                {s.coords && <p class="stop__coords">{s.coords}</p>}
+                <p class="stop__desc">{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <svg class="route__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M30 18 C 30 55, 70 45, 70 82" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6" vector-effect="non-scaling-stroke" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- Our story -->
+  <section class="story section surface-parchment" aria-labelledby="story-title">
+    <div class="wrap story__grid">
+      <div>
+        <p class="kicker">In our words</p>
+        <h2 id="story-title" class="t-h1 story__title" set:html={aboutPage.storyTitle} />
+      </div>
+      <div class="story__body">
+        <p class:list={['story__text', { tbc: !aboutPage.story.value }]}>{aboutPage.story.value ?? aboutPage.story.placeholder}</p>
       </div>
     </div>
   </section>
 
-  <section class="talk" aria-labelledby="talk-title">
-    <h2 id="talk-title" class="font-display">Talk to us</h2>
-    <dl>
-      {
-        contacts.map((c) => (
-          <div class="talk__row">
-            <dt>{c.label}</dt>
-            <dd class:list={['font-display', { tbc: c.tbc }]}>
-              {c.href ? <a href={c.href} rel="noopener">{c.value}</a> : c.value}
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
+  <!-- Contact -->
+  <section class="talk section surface-ivory" aria-labelledby="talk-title">
+    <div class="wrap talk__grid">
+      <div>
+        <p class="kicker">Contact</p>
+        <h2 id="talk-title" class="t-h1 talk__title">Talk to <em>us</em></h2>
+      </div>
+      <dl class="talk__list">
+        {
+          contacts.map((c) => (
+            <div class="talk__row">
+              <dt class="t-label">{c.label}</dt>
+              <dd class:list={{ tbc: c.tbc }}>
+                {c.href ? (
+                  <a href={c.href} rel="noopener" target={c.href.startsWith('http') ? '_blank' : undefined}>
+                    {c.value} <ArrowUpRight size={18} aria-hidden="true" />
+                  </a>
+                ) : (
+                  c.value
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
   </section>
 </BaseLayout>
 
 <style>
-  .hero { background: var(--color-maroon); color: var(--color-steam); padding: 40px 20px 0; overflow: hidden; }
-  h1 { font-size: 52px; line-height: .98; letter-spacing: -0.03em; }
-  .hero__photo { display: block; width: calc(100% + 40px); height: 340px; margin: 32px -20px 0; object-fit: cover; object-position: 50% 30%; }
+  /* Masthead */
+  .mast { padding: 32px 0 calc(var(--section) + 40px); }
+  .mast__grid { display: grid; gap: 20px; }
+  .mast__title h1 { margin-top: 18px; max-width: 11em; }
+  .mast__lead { max-width: 26em; }
+  .team { margin-top: 48px; }
+  .team__photo { overflow: hidden; }
+  .team__photo :global(img) { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 25%; }
+  .team__cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .team__cap .t-num { font-size: 1.125rem; color: var(--color-clay-ink); }
 
-  .roots { background: var(--color-steam); color: var(--color-board); padding: 56px 20px; }
-  .roots h2 { font-size: 42px; line-height: 1; letter-spacing: -0.025em; }
-  .roots__body { margin-top: 32px; display: flex; flex-direction: column; gap: 32px; }
-  .roots__photo { display: block; width: 100%; height: 380px; object-fit: cover; }
-  .roots__lead { margin: 0; font-size: 24px; line-height: 1.3; letter-spacing: -0.01em; }
-  .roots__text > p:not(.roots__lead) { margin: 20px 0 0; }
-  .roots__tocome {
-    margin-top: 32px; height: 220px; background: var(--color-photo-gap-light); color: var(--color-board);
-    display: flex; align-items: center; justify-content: center; font-size: 17px;
-  }
+  /* Route */
+  .route { position: relative; padding: calc(var(--section) + 24px) 0 var(--section); margin-top: -2px; }
+  .route .wrap { position: relative; }
+  .route__head { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .route__title { margin-top: 18px; max-width: 12em; color: var(--color-steam); }
+  .route__line { display: none; }
+  .stops { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 64px; position: relative; z-index: 1; }
+  .stop__photo { position: relative; margin: 0; overflow: hidden; aspect-ratio: 4 / 5; background: var(--color-board-deep); }
+  .stop__photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .stop--1 .stop__photo { width: 82%; }
+  .stop--2 .stop__photo { width: 82%; margin-left: auto; aspect-ratio: 5 / 4; }
+  .stop__text { margin-top: 22px; }
+  .stop--2 .stop__text { text-align: right; }
+  .stop__role { color: var(--color-copper); }
+  .stop__name { margin-top: 8px; font-size: var(--fs-display); line-height: 0.95; font-style: italic; color: var(--color-steam); }
+  .stop__coords { margin-top: 10px; font: italic 400 1rem/1.3 var(--font-serif); color: var(--color-milktea); }
+  .stop__desc { margin-top: 12px; max-width: 24em; color: rgba(240, 228, 224, 0.78); }
+  .stop--2 .stop__desc { margin-left: auto; }
 
-  .talk { background: var(--color-milktea); color: var(--color-board); padding: 56px 20px 64px; }
-  .talk h2 { font-size: 42px; line-height: 1; letter-spacing: -0.025em; }
-  dl { margin: 28px 0 0; border-top: 2px solid var(--color-board); }
-  .talk__row { padding: 16px 0; border-bottom: 1px solid rgba(58, 36, 48, .3); }
-  dt { font-weight: 600; font-size: 16px; }
-  dd { margin: 4px 0 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.015em; overflow-wrap: anywhere; }
-  dd a { text-decoration: none; }
-  dd a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  /* Story */
+  .story__grid { display: grid; gap: 28px; }
+  .story__title { margin-top: 16px; }
+  .story__text { font: 400 var(--fs-h3)/1.3 var(--font-serif); max-width: 22em; }
+
+  /* Contact */
+  .talk__grid { display: grid; gap: 32px; }
+  .talk__title { margin-top: 18px; }
+  .talk__list { margin: 0; border-top: 1px solid var(--line-strong); }
+  .talk__row { display: grid; gap: 4px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .talk__row dt { color: var(--color-clay-ink); }
+  .talk__row dd { margin: 0; font: 400 1.5rem/1.3 var(--font-serif); }
+  .talk__row a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: color 0.25s ease; }
+  .talk__row a :global(svg) { transition: translate 0.35s var(--ease-out); }
+  .talk__row a:hover { color: var(--color-clay-ink); }
+  .talk__row a:hover :global(svg) { translate: 3px -3px; }
 
   @media (min-width: 768px) {
-    .hero { position: relative; min-height: calc(640 * var(--t)); padding: 72px var(--pad) 72px; }
-    h1 { width: 52%; font-size: calc(80 * var(--t)); }
-    .hero__photo { position: absolute; right: 0; top: 72px; width: 44%; height: calc(100% - 72px); margin: 0; }
-    .roots { padding: 88px var(--pad); }
-    .roots h2 { font-size: calc(56 * var(--t)); }
-    .roots__body { flex-direction: row; gap: 40px; align-items: flex-start; }
-    .roots__photo { flex: 0 0 46%; width: 46%; height: calc(560 * var(--t)); }
-    .roots__text { flex: 1 1 0; }
-    .roots__lead { font-size: calc(26 * var(--t)); }
-    .talk { padding: 88px var(--pad); }
-    .talk h2 { font-size: calc(56 * var(--t)); }
-    .talk__row { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 20px 0; }
-    dd { margin: 0; text-align: right; font-size: calc(40 * var(--t)); }
-  }
+    .mast { padding-top: 56px; }
+    .mast__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
+    .mast__title { grid-column: 1 / span 8; }
+    .mast__lead { grid-column: 9 / span 4; padding-bottom: 8px; }
+    .team { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); margin-top: 64px; }
+    .team__photo { grid-column: 1 / span 9; }
+    .team__photo :global(img) { aspect-ratio: 16 / 11; object-position: 50% 20%; }
+    .team__cap { grid-column: 10 / span 3; align-self: end; flex-direction: column; border-top: 0; padding-top: 0; margin-top: 0; }
 
+    .stops { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--gap); margin-top: 80px; }
+    .stop--1 { grid-column: 1 / span 5; }
+    .stop--2 { grid-column: 7 / span 6; margin-top: 240px; }
+    .stop--1 .stop__photo, .stop--2 .stop__photo { width: 100%; }
+    .route__line { display: block; position: absolute; left: 8%; top: 200px; width: 84%; height: calc(100% - 320px); color: var(--color-copper); opacity: 0.6; }
+
+    .story__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+    .story__grid > div:first-child { grid-column: 1 / span 5; }
+    .story__body { grid-column: 7 / span 6; padding-top: 34px; }
+
+    .talk__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .talk__grid > div:first-child { grid-column: 1 / span 5; }
+    .talk__list { grid-column: 7 / span 6; }
+    .talk__row { grid-template-columns: 8rem 1fr; align-items: baseline; gap: 16px; }
+  }
   @media (min-width: 1200px) {
-    .hero { height: calc(860 * var(--u)); min-height: 0; box-sizing: border-box; padding: calc(120 * var(--u)) var(--pad) 0; }
-    h1 { width: 45%; font-size: calc(120 * var(--u)); }
-    .hero__photo { top: calc(120 * var(--u)); width: 50%; height: calc(100% - 120 * var(--u)); }
-    .roots { padding: calc(120 * var(--u)) var(--pad); }
-    .roots h2 { font-size: calc(64 * var(--u)); }
-    .roots__body { margin-top: 64px; gap: calc(80 * var(--u)); }
-    .roots__photo { height: calc(640 * var(--u)); }
-    .roots__lead { font-size: calc(28 * var(--u)); }
-    .roots__text > p:not(.roots__lead) { font-size: 22px; }
-    .roots__tocome { height: calc(300 * var(--u)); }
-    .talk { padding: calc(120 * var(--u)) var(--pad); }
-    .talk h2 { font-size: calc(64 * var(--u)); }
-    dl { margin-top: 48px; }
-    .talk__row { padding: 24px 0; }
-    dt { font-size: 18px; }
-    dd { font-size: calc(56 * var(--u)); }
+    .team__photo { grid-column: 1 / span 8; }
+    .team__cap { grid-column: 10 / span 3; }
+    .stop--1 { grid-column: 2 / span 4; }
+    .stop--2 { grid-column: 7 / span 5; margin-top: 280px; }
   }
 </style>

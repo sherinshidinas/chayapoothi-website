@@ -19,8 +19,21 @@ export interface Pending<T> {
 export interface Photo {
   src: ImageMetadata;
   alt: string;
-  /** Stock photos must never be presented as the real product. */
+  /**
+   * Stock photos must never be presented as the real product: every one is
+   * shown with a "Stock image" label. Replace them with Chayapoothi's own photos.
+   */
   stock?: boolean;
+  /** Where a stock photo came from (all free-licence libraries). */
+  credit?: PhotoCredit;
+  /** Focal point for object-position, e.g. "50% 40%". Defaults to the centre. */
+  focus?: string;
+}
+
+export interface PhotoCredit {
+  photographer: string;
+  library: 'Unsplash' | 'Pexels' | 'Pixabay';
+  url: string;
 }
 
 export type MenuKind = 'snack' | 'drink';

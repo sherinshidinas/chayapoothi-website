@@ -103,9 +103,15 @@ export function itemCount(cart: Cart, requests: CustomRequest[]): number {
 
 export const itemsLabel = (n: number) => (n === 1 ? '1 item' : `${n} items`);
 
-/** React hooks. They render the empty order on the server and on the first paint. */
-export const useCart = () => useStore($cart, { ssr: 'initial' });
-export const useRequests = () => useStore($requests, { ssr: 'initial' });
+/**
+ * React hooks. They render the empty order on the server and while an island
+ * hydrates, then switch to the saved order. (`ssr: 'initial'` is not enough:
+ * a persistent atom's initial value is the one already read from storage.)
+ */
+const EMPTY_CART: Cart = Object.freeze({}) as Cart;
+const NO_REQUESTS: CustomRequest[] = Object.freeze([]) as unknown as CustomRequest[];
+export const useCart = () => useStore($cart, { ssr: () => EMPTY_CART });
+export const useRequests = () => useStore($requests, { ssr: () => NO_REQUESTS });
 
 export function useItemCount() {
   return itemCount(useCart(), useRequests());

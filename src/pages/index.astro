@@ -4,22 +4,17 @@ import Hero from '../components/home/Hero.astro';
 import SnacksShowcase from '../components/home/SnacksShowcase.astro';
 import Teas from '../components/home/Teas.astro';
 import PreorderSection from '../components/home/PreorderSection.astro';
+import StorySection from '../components/home/StorySection.astro';
 import EventsSection from '../components/home/EventsSection.astro';
 import InviteSection from '../components/home/InviteSection.astro';
-import AboutSection from '../components/home/AboutSection.astro';
 ---
 
-<BaseLayout home current="/">
+<BaseLayout home current="/" headerTone="dark">
   <Hero />
   <SnacksShowcase />
   <Teas />
   <PreorderSection />
+  <StorySection />
   <EventsSection />
   <InviteSection />
-  <AboutSection />
 </BaseLayout>
-
-<script>
-  import { startHomeMotion } from '../scripts/motion';
-  startHomeMotion();
-</script>
