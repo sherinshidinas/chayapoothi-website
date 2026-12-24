@@ -1,0 +1,172 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import InviteCta from '../../components/events/InviteCta.astro';
+import { events } from '../../data/events';
+import { eventsPage } from '../../data/content';
+import { getItem } from '../../data/menu';
+import { eventStatus, placeText, visibleDates } from '../../lib/events';
+import type { StallEvent } from '../../data/types';
+
+export const getStaticPaths = (() =>
+  events.map((event) => ({ params: { slug: event.slug }, props: { event } }))) satisfies GetStaticPaths;
+
+interface Props {
+  event: StallEvent;
+}
+const { event } = Astro.props;
+const upcoming = eventStatus(event) === 'upcoming';
+const canPreorder = upcoming && event.preOrders && event.stallCollection;
+const dates = visibleDates(event);
+const roll = getItem('roll');
+const [first, second, third, fourth] = event.photos;
+const words = event.name.split(' ');
+const titleTop = words.slice(0, Math.ceil(words.length / 2)).join(' ');
+const titleBottom = words.slice(Math.ceil(words.length / 2)).join(' ');
+---
+
+<BaseLayout title={event.name} current="/events/" description={`${event.name}, ${event.category}, ${event.city}. Chayapoothi at the stall.`}>
+  <section class:list={['head', { 'head--upcoming on-dark': upcoming }]} aria-labelledby="event-title">
+    <a href="/events/" class="text-link">All events</a>
+    <div class="head__row">
+      <div class="head__title">
+        <h1 id="event-title" class="font-display">{titleTop}{titleBottom && <><br class="br" /> {titleBottom}</>}</h1>
+        {
+          upcoming && (
+            <div class="head__actions">
+              {canPreorder ? (
+                <a href={`/order/?stall=${event.slug}`} class="btn btn--milktea">Pre-order and collect here</a>
+              ) : (
+                <p>There are no pre-orders for this event. Order at the stall.</p>
+              )}
+              {event.directionsUrl && (
+                <a href={event.directionsUrl} class="text-link" target="_blank" rel="noopener">Get directions</a>
+              )}
+            </div>
+          )
+        }
+      </div>
+      <dl>
+        <div>
+          <dt>{event.endDate ? 'Dates' : 'Date'}</dt>
+          <dd>
+            {dates ? dates.text : 'To be confirmed'}
+            {dates?.sample && <><br /><span class="sample">Sample date, to be confirmed</span></>}
+          </dd>
+        </div>
+        {upcoming && event.hours && (<div><dt>Time</dt><dd>{event.hours}</dd></div>)}
+        <div><dt>Place</dt><dd>{placeText(event)}, {event.region}</dd></div>
+        <div><dt>Type</dt><dd>{event.category}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  {
+    canPreorder && (
+      <section class="collect" aria-labelledby="collect-title">
+        <div>
+          <h2 id="collect-title" class="font-display">Order now, collect at the stall</h2>
+          <p>Choose your snacks and teas, then pick “Collect at the stall”. We confirm your order on WhatsApp.</p>
+          <a href="/snacks/" class="btn btn--board">Choose snacks and teas</a>
+        </div>
+        {roll.photo && <Image src={roll.photo.src} alt={roll.photo.alt} widths={[300, 500]} sizes="360px" class="collect__img" />}
+      </section>
+    )
+  }
+
+  <section class="photos on-dark" aria-label="Photos and story">
+    <div class="photos__top">
+      {
+        first ? (
+          <Image src={first.src} alt={first.alt} widths={[480, 900, 1240]} sizes="(min-width: 1200px) 52vw, 100vw" class="ph ph--1" />
+        ) : (
+          <div class="ph ph--1 tocome" role="img" aria-label="Photos to come">Photos to come</div>
+        )
+      }
+      <div class="photos__side">
+        {second && <Image src={second.src} alt={second.alt} widths={[480, 800]} sizes="(min-width: 1200px) 46vw, 100vw" class="ph ph--2" />}
+        <p class:list={['story', { tbc: !event.description }]}>{event.description ?? eventsPage.descriptionPlaceholder}</p>
+      </div>
+    </div>
+    {
+      (third || fourth) && (
+        <div class="photos__bottom">
+          {third && <Image src={third.src} alt={third.alt} widths={[400, 700]} sizes="(min-width: 1200px) 36vw, 100vw" class="ph ph--3" />}
+          {fourth && <Image src={fourth.src} alt={fourth.alt} widths={[480, 900]} sizes="(min-width: 1200px) 45vw, 100vw" class="ph ph--4" />}
+        </div>
+      )
+    }
+  </section>
+
+  <InviteCta />
+</BaseLayout>
+
+<style>
+  .head { background: var(--color-milktea); color: var(--color-board); padding: 24px 20px 48px; }
+  .head--upcoming { background: var(--color-board); color: var(--color-steam); }
+  .head__row { margin-top: 16px; display: flex; flex-direction: column; gap: 32px; }
+  h1 { font-size: 60px; line-height: .94; letter-spacing: -0.03em; }
+  .br { display: none; }
+  .head__actions { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .head__actions p { margin: 0; }
+  dl { margin: 0; border-top: 2px solid currentColor; }
+  dl div { display: flex; gap: 24px; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+  dt { flex: 0 0 80px; font-weight: 600; }
+  dd { margin: 0; }
+  .sample { font-size: 15px; }
+  .head--upcoming .sample { color: var(--color-milktea); }
+
+  .collect { background: var(--color-milktea); color: var(--color-board); padding: 48px 20px; display: flex; flex-direction: column; gap: 24px; }
+  .collect h2 { font-size: 40px; line-height: 1; letter-spacing: -0.025em; }
+  .collect p { margin: 16px 0 24px; max-width: 30em; }
+  .collect__img { width: 260px; height: auto; align-self: flex-end; margin-right: -20px; }
+
+  .photos { background: var(--color-board); color: var(--color-steam); padding-bottom: 56px; }
+  .photos__top, .photos__side, .photos__bottom { display: flex; flex-direction: column; gap: 12px; }
+  .photos__bottom { margin-top: 12px; }
+  .ph { display: block; width: 100%; height: 300px; object-fit: cover; }
+  .ph--1 { object-position: 50% 80%; }
+  .ph--2 { object-position: 50% 30%; }
+  .ph--3 { object-position: 60% 60%; }
+  .ph--4 { object-position: 50% 100%; }
+  .tocome { background: var(--color-photo-gap); color: var(--color-board); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .story { margin: 0; padding: 20px 20px 0; font-size: 20px; line-height: 1.45; }
+
+  @media (min-width: 768px) {
+    .head { padding: 32px var(--pad) 64px; }
+    h1 { font-size: calc(100 * var(--t)); }
+    .br { display: inline; }
+    dt { flex-basis: 120px; }
+    .collect { padding: 72px var(--pad); flex-direction: row; align-items: center; justify-content: space-between; }
+    .collect h2 { font-size: calc(56 * var(--t)); }
+    .collect__img { width: calc(320 * var(--t)); align-self: auto; }
+    .photos__top { flex-direction: row; gap: 16px; align-items: flex-start; }
+    .ph--1 { flex: 0 0 52%; width: 52%; height: calc(640 * var(--t)); }
+    .photos__side { flex: 1 1 0; min-width: 0; gap: 16px; }
+    .ph--2 { height: calc(380 * var(--t)); }
+    .story { padding: 24px var(--pad) 0 24px; }
+    .photos__bottom { flex-direction: row; gap: 16px; margin-top: 16px; padding: 0 var(--pad) 0 16%; align-items: flex-start; }
+    .ph--3 { flex: 0 0 42%; width: 42%; height: calc(420 * var(--t)); }
+    .ph--4 { flex: 1 1 0; min-width: 0; height: calc(520 * var(--t)); }
+  }
+
+  @media (min-width: 1200px) {
+    .head { padding: 40px var(--pad) 0; }
+    .head__row { margin-top: 24px; padding-bottom: 72px; flex-direction: row; align-items: flex-end; gap: 72px; }
+    .head__title { flex: 1 1 0; }
+    h1 { font-size: calc(148 * var(--u)); }
+    dl { flex: 0 0 440px; }
+    .collect { padding: 96px var(--pad); }
+    .collect h2 { font-size: calc(72 * var(--u)); }
+    .photos { padding-bottom: calc(104 * var(--u)); }
+    .photos__top { gap: 20px; }
+    .ph--1 { height: calc(860 * var(--u)); }
+    .photos__side { gap: 20px; }
+    .ph--2 { height: calc(500 * var(--u)); }
+    .story { padding: 44px var(--pad) 0 44px; font-size: 24px; }
+    .photos__bottom { gap: 20px; margin-top: 20px; padding: 0 var(--pad) 0 calc(16% + 20px); }
+    .ph--3 { flex-basis: 40%; width: 40%; height: calc(520 * var(--u)); }
+    .ph--4 { height: calc(640 * var(--u)); }
+  }
+</style>

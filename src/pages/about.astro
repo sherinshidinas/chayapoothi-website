@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { business } from '../data/business';
+import { aboutPage, photos } from '../data/content';
+
+const contacts = [
+  { label: 'WhatsApp', value: business.whatsapp.display, href: `https://wa.me/${business.whatsapp.number}`, tbc: false },
+  { label: 'Instagram', value: business.instagram.handle, href: business.instagram.url, tbc: false },
+  { label: 'Based in', value: business.basedIn, href: null, tbc: false },
+  {
+    label: 'Email',
+    value: business.email.value ?? business.email.placeholder,
+    href: business.email.value ? `mailto:${business.email.value}` : null,
+    tbc: !business.email.value,
+  },
+];
+---
+
+<BaseLayout title="About" current="/about/" bg="maroon" description="Chayapoothi is a Malabar snacks and tea brand based in Kochi, rooted in Wayanad, Kerala.">
+  <section class="hero on-dark" aria-labelledby="page-title">
+    <h1 id="page-title" class="font-display">{aboutPage.title}</h1>
+    <Image src={photos.team.src} alt={photos.team.alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 50vw, 100vw" class="hero__photo" loading="eager" />
+  </section>
+
+  <section class="roots" aria-labelledby="roots-title">
+    <h2 id="roots-title" class="font-display">{aboutPage.rootsTitle[0]}<br /> {aboutPage.rootsTitle[1]}</h2>
+    <div class="roots__body">
+      <Image src={photos.stallDay.src} alt={photos.stallDay.alt} widths={[400, 700, 930]} sizes="(min-width: 768px) 46vw, 100vw" class="roots__photo" />
+      <div class="roots__text">
+        <p class="roots__lead font-display">{aboutPage.rootsText}</p>
+        <p class:list={{ tbc: !aboutPage.story.value }}>{aboutPage.story.value ?? aboutPage.story.placeholder}</p>
+        <div class="roots__tocome" role="img" aria-label={aboutPage.wayanadPhoto.placeholder}>{aboutPage.wayanadPhoto.placeholder}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="talk" aria-labelledby="talk-title">
+    <h2 id="talk-title" class="font-display">Talk to us</h2>
+    <dl>
+      {
+        contacts.map((c) => (
+          <div class="talk__row">
+            <dt>{c.label}</dt>
+            <dd class:list={['font-display', { tbc: c.tbc }]}>
+              {c.href ? <a href={c.href} rel="noopener">{c.value}</a> : c.value}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { background: var(--color-maroon); color: var(--color-steam); padding: 40px 20px 0; overflow: hidden; }
+  h1 { font-size: 52px; line-height: .98; letter-spacing: -0.03em; }
+  .hero__photo { display: block; width: calc(100% + 40px); height: 340px; margin: 32px -20px 0; object-fit: cover; object-position: 50% 30%; }
+
+  .roots { background: var(--color-steam); color: var(--color-board); padding: 56px 20px; }
+  .roots h2 { font-size: 42px; line-height: 1; letter-spacing: -0.025em; }
+  .roots__body { margin-top: 32px; display: flex; flex-direction: column; gap: 32px; }
+  .roots__photo { display: block; width: 100%; height: 380px; object-fit: cover; }
+  .roots__lead { margin: 0; font-size: 24px; line-height: 1.3; letter-spacing: -0.01em; }
+  .roots__text > p:not(.roots__lead) { margin: 20px 0 0; }
+  .roots__tocome {
+    margin-top: 32px; height: 220px; background: var(--color-photo-gap-light); color: var(--color-board);
+    display: flex; align-items: center; justify-content: center; font-size: 17px;
+  }
+
+  .talk { background: var(--color-milktea); color: var(--color-board); padding: 56px 20px 64px; }
+  .talk h2 { font-size: 42px; line-height: 1; letter-spacing: -0.025em; }
+  dl { margin: 28px 0 0; border-top: 2px solid var(--color-board); }
+  .talk__row { padding: 16px 0; border-bottom: 1px solid rgba(58, 36, 48, .3); }
+  dt { font-weight: 600; font-size: 16px; }
+  dd { margin: 4px 0 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+  dd a { text-decoration: none; }
+  dd a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+  @media (min-width: 768px) {
+    .hero { position: relative; min-height: calc(640 * var(--t)); padding: 72px var(--pad) 72px; }
+    h1 { width: 52%; font-size: calc(80 * var(--t)); }
+    .hero__photo { position: absolute; right: 0; top: 72px; width: 44%; height: calc(100% - 72px); margin: 0; }
+    .roots { padding: 88px var(--pad); }
+    .roots h2 { font-size: calc(56 * var(--t)); }
+    .roots__body { flex-direction: row; gap: 40px; align-items: flex-start; }
+    .roots__photo { flex: 0 0 46%; width: 46%; height: calc(560 * var(--t)); }
+    .roots__text { flex: 1 1 0; }
+    .roots__lead { font-size: calc(26 * var(--t)); }
+    .talk { padding: 88px var(--pad); }
+    .talk h2 { font-size: calc(56 * var(--t)); }
+    .talk__row { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 20px 0; }
+    dd { margin: 0; text-align: right; font-size: calc(40 * var(--t)); }
+  }
+
+  @media (min-width: 1200px) {
+    .hero { height: calc(860 * var(--u)); min-height: 0; box-sizing: border-box; padding: calc(120 * var(--u)) var(--pad) 0; }
+    h1 { width: 45%; font-size: calc(120 * var(--u)); }
+    .hero__photo { top: calc(120 * var(--u)); width: 50%; height: calc(100% - 120 * var(--u)); }
+    .roots { padding: calc(120 * var(--u)) var(--pad); }
+    .roots h2 { font-size: calc(64 * var(--u)); }
+    .roots__body { margin-top: 64px; gap: calc(80 * var(--u)); }
+    .roots__photo { height: calc(640 * var(--u)); }
+    .roots__lead { font-size: calc(28 * var(--u)); }
+    .roots__text > p:not(.roots__lead) { font-size: 22px; }
+    .roots__tocome { height: calc(300 * var(--u)); }
+    .talk { padding: calc(120 * var(--u)) var(--pad); }
+    .talk h2 { font-size: calc(64 * var(--u)); }
+    dl { margin-top: 48px; }
+    .talk__row { padding: 24px 0; }
+    dt { font-size: 18px; }
+    dd { font-size: calc(56 * var(--u)); }
+  }
+</style>

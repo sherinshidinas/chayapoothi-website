@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InviteForm from '../components/invite/InviteForm';
+import { business } from '../data/business';
+import { invitePage, orderCopy, photos } from '../data/content';
+import { getEvents } from '../lib/events';
+
+const { past } = getEvents();
+// "All Things Bright and Sanskara School, both in Kochi", from the events data.
+const names = past.map((e) => e.name);
+const cities = [...new Set(past.map((e) => e.city))];
+const joined = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+const beenText = !joined
+  ? null
+  : cities.length !== 1
+    ? joined
+    : names.length === 1
+      ? `${joined} in ${cities[0]}`
+      : `${joined}, ${names.length === 2 ? 'both' : 'all'} in ${cities[0]}`;
+const needs = business.stallNeeds;
+---
+
+<BaseLayout title="Invite us" current="/invite/" orderBar={false} description="Invite Chayapoothi to your flea market, exhibition, food festival or other event. Send us the details on WhatsApp.">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero__text">
+      <h1 id="page-title" class="font-display">{invitePage.title}</h1>
+      <p>{invitePage.intro}</p>
+    </div>
+    <Image src={photos.teamServing.src} alt={photos.teamServing.alt} widths={[400, 600, 960]} sizes="(min-width: 1200px) 34vw, (min-width: 768px) 40vw, 100vw" class="hero__photo" loading="eager" />
+    <div class="facts">
+      <div>
+        <h2>What we bring</h2>
+        <p>{invitePage.facts.bring}</p>
+      </div>
+      {
+        beenText && (
+          <div>
+            <h2>Where we’ve been</h2>
+            <p>{beenText}</p>
+          </div>
+        )
+      }
+      <div>
+        <h2>What we need</h2>
+        <p class:list={{ tbc: !needs.value }}>{needs.value ?? needs.placeholder}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="enquiry" class="form-area" aria-label="Event enquiry">
+    <InviteForm
+      client:load
+      eventTypes={[...invitePage.eventTypes]}
+      audienceSizes={[...invitePage.audienceSizes]}
+      sendNote={orderCopy.sendNote}
+      whatsappDisplay={business.whatsapp.display}
+    />
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { background: var(--color-milktea); color: var(--color-board); padding: 40px 20px 48px; }
+  h1 { font-size: 50px; line-height: .98; letter-spacing: -0.03em; }
+  .hero__text p { margin: 18px 0 0; }
+  .hero__photo { display: block; width: 100%; height: 300px; margin-top: 28px; object-fit: cover; }
+  .facts { margin-top: 32px; display: flex; flex-direction: column; gap: 20px; }
+  .facts div { border-top: 2px solid var(--color-board); padding-top: 14px; }
+  .facts h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+  .facts p { margin: 0; }
+  .form-area { background: var(--color-steam); padding: 48px 20px 64px; }
+
+  @media (min-width: 768px) {
+    .hero { position: relative; padding: 72px var(--pad) 64px; }
+    .hero__text { width: calc(100% - 40% - 32px); }
+    h1 { font-size: calc(72 * var(--t)); }
+    .hero__text p { font-size: 20px; }
+    .hero__photo { position: absolute; right: var(--pad); top: 72px; width: 38%; height: calc(400 * var(--t)); margin: 0; }
+    .facts { margin-top: calc(120 * var(--t)); flex-direction: row; gap: 32px; }
+    .facts div { flex: 1 1 0; }
+    .form-area { padding: 80px var(--pad) 96px; }
+  }
+
+  @media (min-width: 1200px) {
+    .hero { padding: calc(88 * var(--u)) var(--pad) calc(72 * var(--u)); }
+    .hero__text { width: calc(100% - 600 * var(--u)); }
+    h1 { font-size: calc(104 * var(--u)); }
+    .hero__text p { margin-top: 28px; font-size: 22px; max-width: 27em; line-height: 1.45; }
+    .hero__photo { top: calc(88 * var(--u)); width: calc(480 * var(--u)); height: calc(440 * var(--u)); }
+    .facts { margin-top: calc(112 * var(--u)); gap: 40px; }
+    .facts h2 { font-size: 20px; margin-bottom: 6px; }
+    .form-area { padding: calc(104 * var(--u)) var(--pad) 120px; }
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+/**
+ * Server wrapper for QtyControl: looks the item up in the menu, then loads
+ * the interactive control when it scrolls into view.
+ */
+import QtyControl from './QtyControl';
+import { getItem } from '../../data/menu';
+
+interface Props {
+  id: string;
+  tone?: 'light' | 'dark';
+  /** Load straight away instead of when visible (use for the first screen). */
+  eager?: boolean;
+}
+const { id, tone = 'light', eager = false } = Astro.props;
+const item = getItem(id);
+---
+
+{
+  eager ? (
+    <QtyControl client:load id={item.id} name={item.name} available={item.available} tone={tone} />
+  ) : (
+    <QtyControl client:visible id={item.id} name={item.name} available={item.available} tone={tone} />
+  )
+}

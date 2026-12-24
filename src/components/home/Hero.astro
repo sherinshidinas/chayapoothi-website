@@ -1,0 +1,133 @@
+---
+import { getImage } from 'astro:assets';
+import { Menu } from 'lucide-react';
+import Logo from '../brand/Logo.astro';
+import Qty from '../order/Qty.astro';
+import { home, nav, photos } from '../../data/content';
+import { getItem } from '../../data/menu';
+
+const pan = getItem(home.inThePan);
+// Art direction: a round, top-down pan on phones and tablets; the wide pan on desktop.
+const [wide, round] = await Promise.all([
+  getImage({ src: pan.photo!.src, widths: [900, 1300, 1750], format: 'webp', quality: 72 }),
+  getImage({ src: photos.panPhone.src, widths: [480, 760, 1100], format: 'webp', quality: 72 }),
+]);
+---
+
+<header id="hero" class="hero on-dark">
+  <picture class="hero__pan" data-hero-pan>
+    <source media="(min-width: 1200px)" srcset={wide.srcSet.attribute} sizes="74vw" />
+    <img
+      src={round.src}
+      srcset={round.srcSet.attribute}
+      sizes="(min-width: 768px) 114vw, 116vw"
+      alt={pan.photo!.alt}
+      width={photos.panPhone.src.width}
+      height={photos.panPhone.src.height}
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
+
+  <div class="hero__top">
+    <Logo variant="full" class="hero__logo" />
+    <nav aria-label="Main" class="hero__nav">
+      {nav.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <button type="button" class="hero__menu" data-menu-open aria-label="Open the menu" aria-haspopup="dialog">
+      <Menu size={28} strokeWidth={2} aria-hidden="true" />
+    </button>
+  </div>
+
+  <div class="hero__text">
+    <h1 class="hero__title font-display">{home.heroTitle[0]}<br class="hero__br" /> {home.heroTitle[1]}</h1>
+    <p class="hero__lede">{home.heroText}</p>
+    <div class="hero__actions">
+      <a href="/snacks/" class="btn btn--milktea">Pre-order</a>
+      <a href="/invite/" class="btn btn--outline">Invite us</a>
+    </div>
+  </div>
+
+  <div class="hero__pan-item">
+    <span>In the pan: {pan.name}</span>
+    <Qty id={pan.id} tone="dark" eager />
+  </div>
+</header>
+
+<style>
+  /* ---------- phone (default) ---------- */
+  .hero {
+    position: relative; z-index: 2; display: flow-root; overflow-x: clip;
+    background: var(--color-board); color: var(--color-steam);
+  }
+  .hero__top {
+    padding: 24px 20px 0; display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .hero__logo { display: block; width: 212px; height: 100px; }
+  .hero__nav { display: none; }
+  .hero__menu {
+    width: 48px; height: 48px; margin-right: -8px; padding: 0; border: 0; background: transparent;
+    color: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .hero__text { padding: 28px 20px 0; }
+  .hero__title { margin: 0; font-size: 46px; line-height: 1.02; letter-spacing: -0.02em; }
+  .hero__br { display: none; }
+  .hero__lede { margin: 14px 0 0; }
+  .hero__actions { margin-top: 20px; display: flex; gap: 10px; }
+  .hero__actions .btn { flex: 1 1 0; }
+  .hero__pan {
+    display: block; position: relative; z-index: 1;
+    width: 116%; margin: 20px 0 -190px -8%; order: 3;
+  }
+  .hero__pan img { display: block; width: 100%; height: auto; }
+  .hero { display: flex; flex-direction: column; }
+  .hero__top { order: 1; }
+  .hero__text { order: 2; }
+  .hero__pan-item { display: none; }
+
+  /* ---------- tablet ---------- */
+  @media (min-width: 768px) {
+    .hero { display: block; height: calc(1040 * var(--t)); overflow: hidden; }
+    .hero__pan {
+      position: absolute; left: -7%; top: calc(484 * var(--t)); width: 114%; margin: 0;
+    }
+    .hero__top {
+      position: absolute; left: var(--pad); right: var(--pad); top: 36px; padding: 0; z-index: 2;
+    }
+    .hero__logo { width: calc(290 * var(--t)); height: calc(137 * var(--t)); }
+    .hero__nav { display: flex; gap: 22px; font-size: 17px; font-weight: 500; }
+    .hero__nav a, .hero__nav a:visited { text-decoration: none; padding: 11px 0; text-underline-offset: 8px; text-decoration-thickness: 2px; white-space: nowrap; }
+    .hero__nav a:hover { text-decoration-line: underline; }
+    .hero__menu { display: none; }
+    .hero__text { position: absolute; left: var(--pad); top: calc(206 * var(--t)); padding: 0; z-index: 2; }
+    .hero__title { font-size: calc(64 * var(--t)); }
+    .hero__br { display: inline; }
+    .hero__lede { margin-top: 16px; font-size: 20px; line-height: 1.45; }
+    .hero__actions { margin-top: 22px; gap: 12px; }
+    .hero__actions .btn { flex: none; }
+  }
+
+  /* ---------- desktop ---------- */
+  @media (min-width: 1200px) {
+    .hero { height: calc(860 * var(--u)); }
+    .hero__pan {
+      left: auto; top: 0; right: calc(-290 * var(--u));
+      width: auto; height: calc(860 * var(--u));
+    }
+    .hero__pan img { width: auto; height: 100%; max-width: none; }
+    .hero__top { left: var(--pad); right: auto; top: 36px; display: block; }
+    .hero__nav { gap: 36px; }
+    .hero__logo {
+      position: absolute; left: 0; top: calc(106 * var(--u));
+      width: calc(372 * var(--u)); height: calc(176 * var(--u));
+    }
+    .hero__text { top: calc((142 + 176 + 40) * var(--u)); width: calc(620 * var(--u)); }
+    .hero__title { font-size: calc(70 * var(--u)); line-height: 1.04; white-space: nowrap; }
+    .hero__lede { margin-top: calc(26 * var(--u)); font-size: 22px; max-width: 23em; }
+    .hero__actions { margin-top: calc(34 * var(--u)); gap: 14px; }
+    .hero__pan-item {
+      position: absolute; left: var(--pad); bottom: calc(44 * var(--u)); z-index: 2;
+      display: flex; align-items: center; gap: 20px; font-size: 18px;
+    }
+  }
+</style>

@@ -1,0 +1,124 @@
+---
+/**
+ * "Next event" panel. With no upcoming event it shows the Instagram fallback.
+ * The page is built ahead of time, so a small script re-checks the dates in
+ * the visitor's browser: an event that has ended is swapped for the fallback,
+ * and during the event the panel says "We are here today".
+ */
+import type { StallEvent } from '../../data/types';
+import { business } from '../../data/business';
+import { eventsPage } from '../../data/content';
+import { placeText, visibleDates } from '../../lib/events';
+
+interface Props {
+  event: StallEvent | null;
+}
+const { event } = Astro.props;
+const dates = event ? visibleDates(event) : null;
+const canPreorder = !!event && event.preOrders && event.stallCollection;
+---
+
+<div class="next" data-next-event>
+  <p class="next__kicker">Next event</p>
+  <div class="next__body">
+    {
+      event && (
+        <div
+          class="next__event"
+          data-start={event.datesConfirmed ? event.startDate : undefined}
+          data-end={event.datesConfirmed ? (event.endDate ?? event.startDate) : undefined}
+        >
+          <p class="next__today" hidden>We are here today</p>
+          <h3 class="font-display">
+            <a href={`/events/${event.slug}/`}>{event.name}</a>
+          </h3>
+          <div class="next__meta">
+            <span>{dates ? dates.text : 'Dates to be confirmed'}</span>
+            {event.hours && <span>{event.hours}</span>}
+            <span>{placeText(event)}</span>
+          </div>
+          {dates?.sample && <p class="next__sample">Sample date, to be confirmed</p>}
+          {canPreorder ? (
+            <div class="next__actions">
+              <a href={`/order/?stall=${event.slug}`} class="btn btn--milktea">Pre-order and collect here</a>
+              {event.directionsUrl && (
+                <a href={event.directionsUrl} class="text-link" rel="noopener" target="_blank">Get directions</a>
+              )}
+            </div>
+          ) : (
+            <>
+              <p class="next__note">There are no pre-orders for this event. Order at the stall.</p>
+              {event.directionsUrl && (
+                <a href={event.directionsUrl} class="btn btn--outline" rel="noopener" target="_blank">Get directions</a>
+              )}
+            </>
+          )}
+        </div>
+      )
+    }
+    <div class="next__none" hidden={!!event}>
+      <h3 class="font-display">{eventsPage.noUpcomingTitle}</h3>
+      <p>{eventsPage.noUpcomingText}</p>
+      <a href={business.instagram.url} class="btn btn--milktea" rel="noopener">Follow on Instagram</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  document.querySelectorAll<HTMLElement>('[data-next-event]').forEach((panel) => {
+    const ev = panel.querySelector<HTMLElement>('.next__event');
+    const { start, end } = ev?.dataset ?? {};
+    if (!ev || !start || !end) return;
+    if (end < today) {
+      ev.hidden = true;
+      panel.querySelector<HTMLElement>('.next__none')!.hidden = false;
+    } else if (start <= today) {
+      ev.querySelector<HTMLElement>('.next__today')!.hidden = false;
+    }
+  });
+</script>
+
+<style>
+  .next__kicker { margin: 26px 0 10px; font-weight: 500; color: var(--color-milktea); }
+  .next__body { border-top: 2px solid var(--color-milktea); padding-top: 20px; }
+  h3 { font-size: 32px; line-height: 1.05; letter-spacing: -0.02em; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .next__today {
+    display: inline-block; margin: 0 0 14px; padding: 4px 14px; border-radius: 16px;
+    background: var(--color-milktea); color: var(--color-board); font-weight: 600; font-size: 15px;
+  }
+  .next__today[hidden] { display: none; }
+  .next__meta { margin-top: 14px; display: flex; flex-direction: column; }
+  .next__sample { margin: 4px 0 0; font-size: 15px; color: var(--color-milktea); }
+  .next__note { margin: 16px 0 20px; }
+  .next__actions { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .next__none p { margin: 18px 0 0; }
+  .next__none .btn { margin-top: 20px; width: 100%; }
+  [hidden] { display: none; }
+
+  @media (min-width: 768px) {
+    .next__kicker { margin: 48px 0 12px; }
+    .next__body { padding-top: 24px; }
+    h3 { font-size: calc(40 * var(--t)); }
+    .next__meta { flex-direction: row; flex-wrap: wrap; gap: 4px 40px; font-size: 20px; }
+    .next__none { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
+    .next__none[hidden] { display: none; }
+    .next__none p { font-size: 18px; }
+    .next__none .btn { width: auto; flex: none; margin: 0; }
+  }
+
+  @media (min-width: 1200px) {
+    .next__kicker { margin: 6px 0 14px; font-size: 18px; }
+    .next__body { padding-top: 26px; }
+    h3 { font-size: calc(56 * var(--u)); }
+    .next__event h3 { font-size: calc(68 * var(--u)); line-height: 1.02; }
+    .next__meta { margin-top: 26px; gap: 4px 56px; font-size: 22px; }
+    .next__note { margin: 22px 0 28px; font-size: 22px; }
+    .next__actions { margin-top: 36px; }
+    .next__none { display: block; }
+    .next__none p { font-size: 22px; }
+    .next__none .btn { margin-top: 30px; }
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+/**
+ * Slim header. Sticky on every page; on the homepage it stays hidden until
+ * the visitor scrolls past the hero (the hero has its own navigation).
+ */
+import { Menu } from 'lucide-react';
+import Logo from '../brand/Logo.astro';
+import OrderCountLink from '../order/OrderCountLink';
+import { nav } from '../../data/content';
+
+interface Props {
+  home?: boolean;
+  current?: string;
+}
+const { home = false, current } = Astro.props;
+---
+
+<header class="site-header on-dark" data-home={home ? 'true' : undefined} data-site-header>
+  <a href="/" class="site-header__logo" aria-label="Chayapoothi home">
+    <Logo class="site-header__mark" />
+  </a>
+  <nav aria-label="Main" class="site-header__nav">
+    {
+      nav.map((l) => (
+        <a href={l.href} aria-current={current === l.href ? 'page' : undefined}>
+          {l.label}
+        </a>
+      ))
+    }
+    <OrderCountLink client:idle current={current === '/order/'} />
+  </nav>
+  <button type="button" class="menu-button" data-menu-open aria-label="Open the menu" aria-haspopup="dialog">
+    <Menu size={28} strokeWidth={2} aria-hidden="true" />
+  </button>
+</header>
+
+{
+  home && (
+    <script>
+      // Show the slim header once the hero has scrolled away.
+      const header = document.querySelector<HTMLElement>('[data-site-header]');
+      const hero = document.getElementById('hero');
+      if (header && hero) {
+        header.inert = true;
+        new IntersectionObserver(([e]) => {
+          const show = !e!.isIntersecting;
+          header.classList.toggle('is-shown', show);
+          header.inert = !show;
+        }, { rootMargin: '-120px 0px 0px 0px' }).observe(hero);
+      }
+    </script>
+  )
+}
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 40;
+    height: var(--header-h); box-sizing: border-box; padding: 0 var(--pad);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--color-board); color: var(--color-steam);
+  }
+  .site-header[data-home] {
+    position: fixed; left: 0; right: 0;
+    transform: translateY(-100%); visibility: hidden;
+    transition: transform .3s ease, visibility 0s linear .3s;
+  }
+  .site-header[data-home].is-shown {
+    transform: none; visibility: visible;
+    transition: transform .3s ease, visibility 0s;
+  }
+  .site-header__logo { display: block; }
+  .site-header__mark { display: block; width: 124px; height: 42px; }
+  .site-header__nav { display: none; }
+  .menu-button {
+    width: 48px; height: 48px; margin-right: -8px; padding: 0; border: 0;
+    background: transparent; color: inherit; display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+
+  @media (min-width: 768px) {
+    .site-header__mark { width: 146px; height: 50px; }
+    .site-header__nav {
+      display: flex; align-items: center; gap: 28px; font-size: 17px; font-weight: 500;
+    }
+    .site-header__nav > a { text-decoration: none; padding: 11px 0; white-space: nowrap; text-underline-offset: 8px; text-decoration-thickness: 2px; }
+    .site-header__nav > a:hover, .site-header__nav > a[aria-current='page'] { text-decoration-line: underline; }
+    .menu-button { display: none; }
+  }
+  @media (min-width: 1200px) {
+    .site-header__nav { gap: 36px; }
+  }
+  .site-header__nav :global(.header-order) {
+    display: inline-flex; align-items: center; height: 48px; padding: 0 24px; border-radius: 24px;
+    background: var(--color-milktea); color: var(--color-board); font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+  }
+  /* Tablet: room is tight, so the order pill hides; the floating pill takes over. */
+  @media (min-width: 768px) and (max-width: 939px) {
+    .site-header__nav :global(.header-order) { display: none; }
+  }
+</style>

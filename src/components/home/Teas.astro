@@ -1,0 +1,151 @@
+---
+import { Image } from 'astro:assets';
+import Qty from '../order/Qty.astro';
+import StockTag from '../menu/StockTag.astro';
+import { getItem } from '../../data/menu';
+import { home } from '../../data/content';
+
+const munthiri = getItem(home.featuredTea);
+const kappi = getItem('kappi');
+const milk = getItem('milk');
+---
+
+<section id="teas" class="teas on-dark" aria-labelledby="teas-title">
+  <div class="munthiri">
+    {
+      munthiri.photo && (
+        <div class="munthiri__photo" data-tea-glass>
+          <Image src={munthiri.photo.src} alt={munthiri.photo.alt} widths={[400, 700, 1000]} sizes="(min-width: 1200px) 56vw, (min-width: 768px) 63vw, 344px" />
+          {munthiri.photo.stock && <StockTag class="munthiri__tag" />}
+        </div>
+      )
+    }
+    <div class="munthiri__text">
+      <h2 id="teas-title" class="munthiri__kicker font-display">Our teas</h2>
+      <h3 class="munthiri__name font-display">Munthiri<br />Kattan</h3>
+      <div class="munthiri__row">
+        <p>{munthiri.description}</p>
+        <Qty id={munthiri.id} tone="dark" />
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="kappi">
+      {
+        kappi.photo && (
+          <div class="kappi__photo">
+            <Image src={kappi.photo.src} alt={kappi.photo.alt} widths={[240, 360, 600]} sizes="(min-width: 1200px) 25vw, (min-width: 768px) 31vw, 214px" />
+            {kappi.photo.stock && <StockTag class="kappi__tag" />}
+          </div>
+        )
+      }
+      <h3 class="font-display">Wayanadan<br class="br-wide" /> Kattan Kappi</h3>
+      <div class="tea-row">
+        <p>{kappi.description}</p>
+        <Qty id={kappi.id} tone="dark" />
+      </div>
+    </div>
+
+    <div class="milk">
+      <h3 class="font-display">Milk<br class="br-desk" /> Tea</h3>
+      <div class="tea-row">
+        <p>{milk.description}</p>
+        <Qty id={milk.id} />
+      </div>
+    </div>
+
+    {
+      milk.photo && (
+        <div class="milk__photo">
+          <Image src={milk.photo.src} alt={milk.photo.alt} widths={[480, 800, 965]} sizes="(min-width: 1200px) 36vw, (min-width: 768px) 50vw, 100vw" />
+          {milk.photo.stock && <StockTag class="milk__tag" />}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .teas { background: var(--color-munthiri); color: var(--color-steam); }
+  h3 { line-height: 1; letter-spacing: -0.02em; }
+  .munthiri { position: relative; height: 566px; overflow: hidden; }
+  .munthiri__photo { position: absolute; left: 50%; bottom: 0; width: 344px; margin-left: -172px; }
+  .munthiri__photo img { display: block; width: 100%; height: auto; }
+  :global(.munthiri__tag) { left: 50%; bottom: 14px; transform: translateX(-50%); }
+  .munthiri__text { position: absolute; left: 20px; right: 20px; top: 48px; z-index: 1; }
+  .munthiri__kicker { font-size: 28px; line-height: 1; color: var(--color-tan); }
+  .munthiri__name { margin: 24px 0 0 -3px; font-size: 78px; line-height: .92; letter-spacing: -0.035em; }
+  .munthiri__row { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .munthiri__row p { margin: 0; line-height: 1.4; max-width: 13em; }
+
+  .row { display: flex; flex-direction: column; }
+  .tea-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .tea-row p { margin: 0; }
+  .br-wide, .br-desk { display: none; }
+
+  .milk__photo { order: 1; position: relative; }
+  .milk__photo img { display: block; width: 100%; height: 220px; object-fit: cover; object-position: 50% 62%; }
+  :global(.milk__tag) { right: 12px; bottom: 12px; }
+  .milk { order: 2; background: var(--color-steam); color: var(--color-board); padding: 22px 20px 44px; }
+  .milk h3 { font-size: 44px; }
+  .milk .tea-row { margin-top: 8px; align-items: flex-end; }
+  .kappi { order: 3; position: relative; background: var(--color-board); padding: 176px 20px 40px; }
+  .kappi__photo { position: absolute; right: -30px; top: -36px; width: 214px; }
+  .kappi__photo img { display: block; width: 100%; height: auto; }
+  :global(.kappi__tag) { right: 46px; bottom: 26px; }
+  .kappi h3 { font-size: 44px; position: relative; }
+  .kappi .tea-row { margin-top: 14px; }
+  .teas { overflow: clip; }
+
+  @media (min-width: 768px) {
+    .munthiri { height: calc(720 * var(--t)); }
+    .munthiri__photo { left: auto; right: calc(-90 * var(--t)); margin: 0; width: calc(600 * var(--t)); }
+    .munthiri__text { left: var(--pad); right: auto; top: calc(72 * var(--t)); }
+    .munthiri__kicker { font-size: calc(36 * var(--t)); }
+    .munthiri__name { margin: calc(60 * var(--t)) 0 0 -4px; font-size: calc(116 * var(--t)); }
+    .munthiri__row { margin-top: 26px; flex-direction: column; align-items: flex-start; gap: 22px; }
+    .munthiri__row p { font-size: 21px; max-width: 15em; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
+    .tea-row { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .tea-row p { margin-top: 12px; }
+    .br-wide { display: inline; }
+    .kappi { grid-column: 1; grid-row: 1 / 3; padding: calc(250 * var(--t)) 32px 48px var(--pad); }
+    .kappi__photo { left: calc(90 * var(--t)); right: auto; top: calc(-64 * var(--t)); width: calc(280 * var(--t)); }
+    .kappi h3, .milk h3 { font-size: calc(46 * var(--t)); }
+    .milk__photo { grid-column: 2; grid-row: 1; }
+    .milk__photo img { height: calc(268 * var(--t)); object-position: 50% 64%; }
+    .milk { grid-column: 2; grid-row: 2; padding: 28px 32px 48px; }
+    .milk .tea-row { margin-top: 0; align-items: flex-start; }
+  }
+
+  @media (min-width: 1200px) {
+    .munthiri { height: calc(860 * var(--u)); }
+    .munthiri__photo { right: 10px; width: calc(810 * var(--u)); }
+    .munthiri__text { top: calc(104 * var(--u)); }
+    .munthiri__kicker { font-size: calc(44 * var(--u)); letter-spacing: -0.015em; }
+    .munthiri__name { margin: calc(84 * var(--u)) 0 0 -6px; font-size: calc(164 * var(--u)); }
+    .munthiri__row { margin-top: calc(34 * var(--u)); gap: 28px; }
+    .munthiri__row p { font-size: 24px; max-width: 17em; }
+
+    .row { grid-template-columns: 1fr 25% 36%; grid-template-rows: calc(600 * var(--u)); }
+    .kappi {
+      grid-row: 1; padding: 0 var(--pad) calc(64 * var(--u));
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .kappi__photo { left: calc(190 * var(--u)); top: calc(-128 * var(--u)); width: calc(356 * var(--u)); }
+    .kappi h3 { font-size: calc(60 * var(--u)); line-height: .98; letter-spacing: -0.025em; }
+    .kappi .tea-row p { font-size: 18px; max-width: 20em; }
+    .milk {
+      grid-column: 2; grid-row: 1; padding: 0 calc(48 * var(--u)) calc(64 * var(--u));
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .milk h3 { font-size: calc(72 * var(--u)); line-height: .96; letter-spacing: -0.025em; }
+    .br-desk { display: inline; }
+    .milk .tea-row { gap: 22px; }
+    .milk .tea-row p { margin-top: 18px; font-size: 18px; }
+    .milk__photo { grid-column: 3; grid-row: 1; }
+    .milk__photo img { height: 100%; object-position: 50% 60%; }
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+import Logo from '../brand/Logo.astro';
+import { business } from '../../data/business';
+import { nav } from '../../data/content';
+---
+
+<footer class="site-footer on-dark">
+  <div class="site-footer__brand">
+    <a href="/" aria-label="Chayapoothi home" class="site-footer__logo"><Logo class="site-footer__mark" /></a>
+    <p>{business.tagline}<span class="site-footer__place"><br />{business.basedIn}</span></p>
+  </div>
+  <nav aria-label="Footer" class="site-footer__nav">
+    {nav.map((l) => <a href={l.href}>{l.label}</a>)}
+  </nav>
+  <div class="site-footer__contact">
+    <a href={`https://wa.me/${business.whatsapp.number}`} rel="noopener">WhatsApp {business.whatsapp.display}</a>
+    <a href={business.instagram.url} rel="noopener">Instagram {business.instagram.handle}</a>
+    <p class="site-footer__place-phone">{business.basedIn}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--color-maroon); color: var(--color-steam);
+    padding: 40px 20px 104px; /* room for the phone order bar */
+  }
+  .site-footer__logo { display: block; width: fit-content; }
+  .site-footer__mark { display: block; width: 200px; height: 68px; }
+  .site-footer__brand p { margin: 16px 0 18px; }
+  .site-footer__place { display: none; }
+  .site-footer__nav { display: none; }
+  .site-footer__contact { display: flex; flex-direction: column; }
+  .site-footer a { text-decoration: none; padding: 11px 0; text-underline-offset: 8px; text-decoration-thickness: 2px; white-space: nowrap; }
+  .site-footer a:hover { text-decoration-line: underline; }
+  .site-footer__contact a { width: fit-content; }
+  .site-footer__place-phone { margin: 14px 0 0; font-size: 15px; }
+
+  @media (min-width: 768px) {
+    .site-footer {
+      padding: 56px var(--pad) 112px; font-size: 17px; /* room for the floating order pill */
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 40px;
+    }
+    .site-footer__mark { width: 220px; height: 75px; }
+    .site-footer__brand p { margin: 18px 0 0; font-size: 18px; }
+    .site-footer__place { display: inline; }
+    .site-footer__place-phone { display: none; }
+    .site-footer__nav { display: flex; flex-direction: column; }
+  }
+  @media (min-width: 1200px) {
+    .site-footer { padding: 64px var(--pad) 116px; }
+    .site-footer__mark { width: 260px; height: 89px; }
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" bg="milktea">
+  <section class="nf">
+    <h1 class="font-display">This page isn’t here</h1>
+    <p>The link may be old, or the address may have a typo.</p>
+    <div class="nf__links">
+      <a href="/" class="btn btn--board">Go to the homepage</a>
+      <a href="/snacks/" class="btn btn--outline">See snacks and tea</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { min-height: 60vh; background: var(--color-milktea); color: var(--color-board); padding: 64px var(--pad) 96px; }
+  h1 { font-size: clamp(48px, 8vw, 112px); line-height: 1; letter-spacing: -0.025em; }
+  p { margin: 20px 0 32px; }
+  .nf__links { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>

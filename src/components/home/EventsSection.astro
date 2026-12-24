@@ -1,0 +1,89 @@
+---
+import { Image } from 'astro:assets';
+import NextEvent from '../events/NextEvent.astro';
+import { home, photos } from '../../data/content';
+import { getEvents, visibleDates } from '../../lib/events';
+
+const { next, past } = getEvents();
+---
+
+<section id="events" class="events on-dark" aria-labelledby="events-title">
+  <div class="events__top">
+    <h2 id="events-title" class="font-display">
+      {home.eventsTitle[0]}<br />{home.eventsTitle[1]}<br class="br-d" /> {home.eventsTitle[2]}
+    </h2>
+    <div class="events__next"><NextEvent event={next} /></div>
+  </div>
+
+  <div class="events__past">
+    <Image
+      src={photos.stallEvening.src}
+      alt={photos.stallEvening.alt}
+      widths={[480, 800, 1240]}
+      sizes="(min-width: 1200px) 56vw, (min-width: 768px) 50vw, 100vw"
+      class="events__photo"
+    />
+    {
+      past.length > 0 && (
+        <div class="events__list">
+          <p class="events__kicker">Where we’ve been</p>
+          {past.slice(0, 3).map((e) => {
+            const d = visibleDates(e);
+            return (
+              <div class="events__item">
+                <h3 class="font-display">{e.name}</h3>
+                <p>
+                  {e.category}, {e.city}
+                  {d && (<><br />{d.text}</>)}
+                </p>
+                {d?.sample && <p class="events__sample">Sample date, to be confirmed</p>}
+              </div>
+            );
+          })}
+          <a href="/events/" class="text-link">See our events</a>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .events { background: var(--color-board); color: var(--color-steam); padding-top: 48px; }
+  .events__top { padding: 0 20px; }
+  h2 { font-size: 50px; line-height: 1; letter-spacing: -0.025em; }
+  .br-d { display: none; }
+  .events__photo { display: block; width: 100%; height: 250px; margin-top: 32px; object-fit: cover; object-position: 50% 78%; }
+  .events__list { padding: 22px 20px 28px; }
+  .events__kicker { margin: 0 0 12px; font-weight: 500; color: var(--color-milktea); }
+  .events__item { padding: 16px 0; border-top: 1px solid rgba(240, 228, 224, .35); }
+  .events__item h3 { font-size: 32px; line-height: 1.04; letter-spacing: -0.02em; }
+  .events__item p { margin: 10px 0 0; }
+  .events__item .events__sample { margin-top: 4px; font-size: 15px; color: var(--color-milktea); }
+
+  @media (min-width: 768px) {
+    .events { padding-top: 88px; }
+    .events__top { padding: 0 var(--pad); }
+    h2 { font-size: calc(68 * var(--t)); }
+    .events__past { margin-top: 64px; display: flex; align-items: stretch; }
+    .events__photo { flex: 0 0 50%; width: 50%; height: auto; min-height: 520px; margin: 0; }
+    .events__list { flex: 1 1 0; padding: 0 var(--pad) 48px 32px; }
+    .events__kicker { margin-bottom: 14px; }
+    .events__item { padding: 20px 0; }
+    .events__item h3 { font-size: calc(36 * var(--t)); }
+  }
+
+  @media (min-width: 1200px) {
+    .events { padding-top: calc(128 * var(--u)); }
+    .events__top { display: flex; gap: calc(80 * var(--u)); align-items: flex-start; }
+    h2 { flex: 0 0 calc(440 * var(--u)); font-size: calc(92 * var(--u)); }
+    .br-d { display: inline; }
+    .events__next { flex: 1 1 0; }
+    .events__past { position: relative; margin-top: calc(104 * var(--u)); height: calc(690 * var(--u)); display: block; }
+    .events__photo { position: absolute; left: 0; top: 0; width: 56%; height: 100%; object-position: 50% 74%; }
+    .events__list { position: absolute; left: 56%; right: var(--pad); top: 0; padding: 0 0 0 calc(64 * var(--u)); }
+    .events__kicker { margin-bottom: 18px; font-size: 18px; }
+    .events__item { padding: 26px 0; }
+    .events__item h3 { font-size: calc(50 * var(--u)); }
+    .events__item p { font-size: 20px; }
+  }
+</style>

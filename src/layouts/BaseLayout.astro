@@ -1,0 +1,57 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import MobileMenu from '../components/layout/MobileMenu.astro';
+import OrderBar from '../components/order/OrderBar';
+import { business } from '../data/business';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path of the current section, e.g. "/events/", to mark the nav link. */
+  current?: string;
+  /** Homepage: the hero carries the navigation, the slim header appears later. */
+  home?: boolean;
+  /** Hide the floating order bar (the order page shows the order already). */
+  orderBar?: boolean;
+  /** Background behind the page body, so there is no flash of the wrong colour. */
+  bg?: 'board' | 'steam' | 'milktea' | 'maroon';
+}
+
+const {
+  title,
+  description = `${business.name}: Malabar snacks and tea, based in Kochi with roots in Wayanad. Pre-order on WhatsApp or invite us to your event.`,
+  current,
+  home = false,
+  orderBar = true,
+  bg = 'board',
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${business.name}` : `${business.name} | ${business.tagline}`;
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#3A2430" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body class={`bg-${bg}`}>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <SiteHeader home={home} current={current} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+    <MobileMenu current={current} />
+    {orderBar && <OrderBar client:idle home={home} />}
+  </body>
+</html>

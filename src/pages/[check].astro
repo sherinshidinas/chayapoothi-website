@@ -1,0 +1,89 @@
+---
+/**
+ * /content-check: everything on the site that is not confirmed yet.
+ * Built only while developing (npm run dev). It is never part of the
+ * production build, so visitors cannot see it.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { business } from '../data/business';
+import { menu } from '../data/menu';
+import { events } from '../data/events';
+import { home, aboutPage } from '../data/content';
+import type { ContentStatus, Pending } from '../data/types';
+
+export const getStaticPaths = (() =>
+  import.meta.env.DEV ? [{ params: { check: 'content-check' } }] : []) satisfies GetStaticPaths;
+
+interface Row {
+  where: string;
+  what: string;
+  status: ContentStatus;
+  note: string;
+}
+const rows: Row[] = [];
+const pending = (where: string, what: string, p: Pending<unknown>) => {
+  if (p.status !== 'confirmed') rows.push({ where, what, status: p.status, note: p.placeholder });
+};
+
+pending('src/data/business.ts', 'Email', business.email);
+pending('src/data/business.ts', 'Order notice (days)', business.orderNoticeDays);
+pending('src/data/business.ts', 'Pre-order hours', business.orderHours);
+pending('src/data/business.ts', 'Collection place and hours', business.collection);
+pending('src/data/business.ts', 'Delivery areas', business.delivery);
+pending('src/data/business.ts', 'What we need at events', business.stallNeeds);
+pending('src/data/content.ts', 'Homepage story', home.aboutStory);
+pending('src/data/content.ts', 'About page story', aboutPage.story);
+pending('src/data/content.ts', 'Photo of Wayanad', aboutPage.wayanadPhoto);
+
+for (const m of menu) {
+  if (m.status !== 'confirmed') rows.push({ where: 'src/data/menu.ts', what: `${m.name}: description`, status: m.status, note: m.description });
+  if (!m.photo) rows.push({ where: 'src/data/menu.ts', what: `${m.name}: photo`, status: 'missing', note: 'Shows "Photo to come"' });
+  else if (m.photo.stock) rows.push({ where: 'src/data/menu.ts', what: `${m.name}: photo`, status: 'temporary', note: 'Stock photo, labelled on the site' });
+  if (!m.allergens) rows.push({ where: 'src/data/menu.ts', what: `${m.name}: ingredients and allergies`, status: 'missing', note: '[To be confirmed]' });
+}
+
+for (const e of events) {
+  if (e.contentStatus !== 'confirmed') rows.push({ where: 'src/data/events.ts', what: e.name, status: e.contentStatus, note: 'Sample event entry' });
+  if (!e.datesConfirmed) rows.push({ where: 'src/data/events.ts', what: `${e.name}: dates`, status: 'temporary', note: `${e.startDate}${e.endDate ? ` to ${e.endDate}` : ''}, not verified` });
+  if (!e.description) rows.push({ where: 'src/data/events.ts', what: `${e.name}: description`, status: 'missing', note: 'Placeholder shown' });
+  if (e.photos.length === 0) rows.push({ where: 'src/data/events.ts', what: `${e.name}: photos`, status: 'missing', note: '"Photos to come" shown' });
+}
+if (business.showSampleDates) {
+  rows.push({ where: 'src/data/business.ts', what: 'showSampleDates', status: 'temporary', note: 'Set to false before launch to hide unconfirmed dates' });
+}
+---
+
+<BaseLayout title="Content check" bg="steam">
+  <section class="check">
+    <h1 class="font-display">Content check</h1>
+    <p>Only visible while developing. {rows.length} items are not confirmed yet.</p>
+    <table>
+      <thead><tr><th>Status</th><th>What</th><th>Note</th><th>File</th></tr></thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              <td><span class={`tag tag--${r.status}`}>{r.status}</span></td>
+              <td>{r.what}</td>
+              <td>{r.note}</td>
+              <td><code>{r.where}</code></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+</BaseLayout>
+
+<style>
+  .check { background: var(--color-steam); color: var(--color-board); padding: 48px var(--pad) 96px; }
+  h1 { font-size: 56px; }
+  table { margin-top: 32px; width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(58, 36, 48, .25); }
+  th { border-bottom: 2px solid var(--color-board); }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-weight: 600; font-size: 14px; }
+  .tag--missing { background: var(--color-maroon); color: var(--color-steam); }
+  .tag--temporary { background: var(--color-milktea); }
+  code { font-size: 14px; }
+</style>

@@ -1,0 +1,139 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextEvent from '../../components/events/NextEvent.astro';
+import InviteCta from '../../components/events/InviteCta.astro';
+import { eventsPage } from '../../data/content';
+import { getEvents, placeText, visibleDates } from '../../lib/events';
+
+const { upcoming, next, past } = getEvents();
+const later = upcoming.slice(1);
+---
+
+<BaseLayout title="Events" current="/events/" description="Where to find the Chayapoothi stall: upcoming events and places we have been.">
+  <section class="top on-dark" aria-labelledby="page-title">
+    <h1 id="page-title" class="font-display">{eventsPage.title[0]}<br />{eventsPage.title[1]}<br class="br" /> {eventsPage.title[2]}</h1>
+    <div class="top__next"><NextEvent event={next} /></div>
+  </section>
+
+  {
+    later.length > 0 && (
+      <section class="later on-dark" aria-labelledby="later-title">
+        <h2 id="later-title">Also coming up</h2>
+        <ul>
+          {later.map((e) => {
+            const d = visibleDates(e);
+            return (
+              <li>
+                <a href={`/events/${e.slug}/`} class="font-display">{e.name}</a>
+                <span>{e.category}, {placeText(e)}{d && <>, {d.text}</>}</span>
+                {d?.sample && <span class="sample">Sample date, to be confirmed</span>}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    past.map((e, i) => {
+      const d = visibleDates(e);
+      const meta = (
+        <p class="past__meta">
+          {e.category}, {e.city}, {e.region}
+          {d && (<><br />{d.text}</>)}
+          {d?.sample && (<><br /><span class="sample">Sample date, to be confirmed</span></>)}
+        </p>
+      );
+      return e.photos.length > 0 ? (
+        <article class="past past--photo on-dark">
+          <Image
+            src={e.photos[0]!.src}
+            alt={e.photos[0]!.alt}
+            widths={[480, 900, 1240]}
+            sizes="(min-width: 1200px) 60vw, 100vw"
+            class="past__img"
+            loading={i === 0 ? 'eager' : 'lazy'}
+          />
+          <div class="past__text">
+            {i === 0 && <p class="past__kicker">Where we’ve been</p>}
+            <h2 class="font-display">{e.name}</h2>
+            {meta}
+            <a href={`/events/${e.slug}/`} class="text-link">See the event</a>
+          </div>
+        </article>
+      ) : (
+        <article class="past past--plain">
+          <div class="past__text">
+            {i === 0 && <p class="past__kicker">Where we’ve been</p>}
+            <h2 class="font-display">
+              <a href={`/events/${e.slug}/`}>{e.name}</a>
+            </h2>
+            {meta}
+          </div>
+          <div class="past__tocome" role="img" aria-label="Photos to come">Photos to come</div>
+        </article>
+      );
+    })
+  }
+
+  <InviteCta />
+</BaseLayout>
+
+<style>
+  .top { background: var(--color-board); color: var(--color-steam); padding: 40px 20px 56px; }
+  h1 { font-size: 56px; line-height: .96; letter-spacing: -0.03em; }
+  .br { display: none; }
+
+  .later { background: var(--color-board); color: var(--color-steam); padding: 0 20px 56px; }
+  .later h2 { font-size: 18px; font-weight: 500; color: var(--color-milktea); }
+  .later ul { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid rgba(240, 228, 224, .35); }
+  .later li { display: flex; flex-direction: column; padding: 18px 0; border-bottom: 1px solid rgba(240, 228, 224, .35); }
+  .later a { font-size: 30px; text-decoration: none; }
+  .sample { font-size: 15px; color: var(--color-milktea); }
+
+  .past--photo { background: var(--color-board); color: var(--color-steam); }
+  .past__img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: 50% 74%; }
+  .past__text { padding: 28px 20px 48px; }
+  .past__kicker { margin: 0 0 16px; font-weight: 500; color: var(--color-milktea); }
+  .past h2 { font-size: 44px; line-height: 1; letter-spacing: -0.02em; }
+  .past h2 a { text-decoration: none; }
+  .past__meta { margin: 16px 0 12px; }
+  .past--plain { background: var(--color-milktea); color: var(--color-board); padding-bottom: 48px; }
+  .past--plain .past__kicker, .past--plain .sample { color: var(--color-board); }
+  .past__tocome {
+    margin: 0 20px; height: 220px; background: var(--color-photo-gap); color: var(--color-board);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+
+  @media (min-width: 768px) {
+    .top { padding: 72px var(--pad) 80px; }
+    h1 { font-size: calc(96 * var(--t)); }
+    .later { padding: 0 var(--pad) 72px; }
+    .past--photo { display: flex; align-items: stretch; min-height: 560px; }
+    .past__img { flex: 0 0 55%; width: 55%; height: auto; }
+    .past__text { flex: 1 1 0; padding: 40px var(--pad) 48px 40px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .past--photo .past__kicker { margin-bottom: auto; }
+    .past h2 { font-size: calc(60 * var(--t)); }
+    .past--plain { display: flex; align-items: flex-end; gap: 48px; padding: 88px 0 88px var(--pad); }
+    .past--plain .past__text { padding: 0; flex: 1 1 0; }
+    .past__tocome { flex: 0 0 44%; margin: 0; height: 360px; }
+  }
+
+  @media (min-width: 1200px) {
+    .top { padding: calc(88 * var(--u)) var(--pad) calc(104 * var(--u)); display: flex; gap: calc(80 * var(--u)); align-items: flex-start; }
+    h1 { flex: 0 0 calc(600 * var(--u)); font-size: calc(128 * var(--u)); }
+    .br { display: inline; }
+    .top__next { flex: 1 1 0; padding-top: 12px; }
+    .top__next :global(.next__none h3) { font-size: calc(48 * var(--u)); }
+    .past--photo { position: relative; height: calc(760 * var(--u)); display: block; }
+    .past__img { position: absolute; left: 0; top: 0; width: 60%; height: 100%; }
+    .past--photo .past__text { position: absolute; left: 60%; right: var(--pad); top: 0; bottom: 0; padding: 0 0 64px 56px; }
+    .past--photo h2 { font-size: calc(72 * var(--u)); }
+    .past__meta { margin: 22px 0 20px; font-size: 20px; }
+    .past--plain { padding: calc(112 * var(--u)) 0 calc(112 * var(--u)) var(--pad); gap: 72px; }
+    .past--plain h2 { font-size: calc(92 * var(--u)); }
+    .past__tocome { height: calc(420 * var(--u)); }
+  }
+</style>

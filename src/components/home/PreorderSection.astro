@@ -1,0 +1,97 @@
+---
+import HomeOrderSteps from '../order/HomeOrderSteps';
+import { home, orderCopy } from '../../data/content';
+import { getItem } from '../../data/menu';
+
+const items = home.orderPreview.map(getItem).map(({ id, name, available }) => ({ id, name, available }));
+---
+
+<section id="order" class="preorder" aria-labelledby="preorder-title">
+  <div class="preorder__inner">
+    <div class="preorder__head">
+      <h2 id="preorder-title" class="font-display">{home.orderTitle[0]}<br class="br" /> {home.orderTitle[1]}</h2>
+      <p>{orderCopy.confirmNote}</p>
+    </div>
+    <HomeOrderSteps client:visible items={items} stallNote={home.stallNote} stallNoteShort={home.stallNoteShort} />
+  </div>
+</section>
+
+<style>
+  .preorder { background: var(--color-steam); color: var(--color-board); padding: 48px 20px 0; }
+  .preorder__head h2 { font-size: 50px; line-height: 1; letter-spacing: -0.025em; }
+  .br { display: none; }
+  .preorder__head p { margin: 20px 0 0; font-size: 19px; line-height: 1.45; }
+
+  .preorder :global(.steps) { list-style: none; margin: 32px 0 0; padding: 0; display: flex; flex-direction: column; gap: 32px; }
+  .preorder :global(.steps__title) { display: flex; gap: 14px; align-items: baseline; }
+  .preorder :global(.steps__title > span) { font-size: 30px; color: var(--color-clay); }
+  .preorder :global(.steps__title h3) { font-family: var(--font-sans); font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .preorder :global(.steps__rows) { margin-top: 10px; border-top: 2px solid var(--color-board); }
+  .preorder :global(.steps__row) {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 72px; border-bottom: 1px solid rgba(58, 36, 48, .25);
+  }
+  .preorder :global(.steps__hint) { color: var(--color-muted); }
+  .preorder :global(.steps__label) { display: block; margin-top: 14px; font-size: 16px; font-weight: 500; }
+  .preorder :global(.steps__input) {
+    margin-top: 4px; width: 100%; box-sizing: border-box; height: 50px; padding: 0;
+    border: 0; border-bottom: 2px solid var(--color-board); border-radius: 0; background: transparent;
+  }
+  .preorder :global(.steps__wide) { display: none; }
+  .preorder :global(.steps__note) { margin: 12px 0 0; }
+  .preorder :global(.steps__card) {
+    margin-top: 20px; padding: 24px; border-radius: 20px 20px 0 0;
+    background: var(--color-board); color: var(--color-steam);
+  }
+  .preorder :global(.steps__card p) { margin: 0 0 12px; }
+  .preorder :global(.steps__card .btn) { margin-top: 12px; }
+  .preorder :global(.steps__lines) { font-weight: 600; }
+  .preorder :global(.steps__empty) { color: var(--color-milktea); font-weight: 500; }
+
+  @media (min-width: 768px) {
+    .preorder { padding: 88px var(--pad) 0; }
+    .preorder__head h2 { font-size: calc(68 * var(--t)); }
+    .br { display: inline; }
+    .preorder__head p { margin-top: 22px; font-size: 21px; }
+    .preorder :global(.steps) {
+      margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr;
+      column-gap: 48px; row-gap: 44px;
+    }
+    .preorder :global(.steps__one) { grid-column: 1; grid-row: 1; }
+    .preorder :global(.steps__two) { grid-column: 1; grid-row: 2; padding-bottom: 64px; }
+    .preorder :global(.steps__three) { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; }
+    .preorder :global(.steps__title h3) { font-size: 21px; }
+    .preorder :global(.steps__rows) { margin-top: 18px; }
+    .preorder :global(.steps__label) { margin-top: 20px; }
+    .preorder :global(.steps__card) {
+      flex: 1 1 auto; margin-top: 18px; padding: 32px 30px 40px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .preorder :global(.steps__card p) { margin-bottom: 14px; }
+  }
+
+  @media (min-width: 1200px) {
+    .preorder { padding: calc(128 * var(--u)) var(--pad) 0; }
+    .preorder__inner { max-width: 1280px; margin: 0 auto; }
+    .preorder__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 60px; }
+    .preorder__head h2 { font-size: calc(92 * var(--u)); }
+    .preorder__head p { margin: 0 0 8px; width: 400px; flex: none; font-size: 22px; }
+    .preorder :global(.steps) {
+      margin-top: calc(84 * var(--u)); display: flex; flex-direction: row; align-items: flex-start; gap: calc(64 * var(--u));
+    }
+    .preorder :global(.steps > li) { flex: 1 1 0; min-width: 0; }
+    .preorder :global(.steps__two) { padding-bottom: 0; }
+    .preorder :global(.steps__three) { align-self: flex-end; display: block; }
+    .preorder :global(.steps__title) { gap: 16px; }
+    .preorder :global(.steps__title > span) { font-size: 34px; }
+    .preorder :global(.steps__title h3) { font-size: 24px; }
+    .preorder :global(.steps__rows) { margin-top: 32px; }
+    .preorder :global(.steps__label) { margin-top: 24px; }
+    .preorder :global(.steps__input) { margin-top: 8px; height: 52px; font-size: 18px; }
+    .preorder :global(.steps__wide) { display: block; }
+    .preorder :global(.steps__narrow) { display: none; }
+    .preorder :global(.steps__note) { margin-top: 24px; font-size: 18px; }
+    .preorder :global(.steps__card) { margin-top: 32px; padding: 32px 32px 40px; border-radius: 22px 22px 0 0; font-size: 18px; }
+    .preorder :global(.steps__card .btn) { margin-top: 28px; }
+  }
+</style>

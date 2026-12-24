@@ -1,0 +1,32 @@
+---
+import { eventsPage } from '../../data/content';
+---
+
+<section class="cta" aria-labelledby="cta-title">
+  <div>
+    <h2 id="cta-title" class="font-display">{eventsPage.inviteTitle}</h2>
+    <p>{eventsPage.inviteText}</p>
+  </div>
+  <a href="/invite/" class="btn btn--board">Invite us</a>
+</section>
+
+<style>
+  .cta {
+    background: var(--color-steam); color: var(--color-board); padding: 56px 20px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  h2 { font-size: 40px; line-height: 1; letter-spacing: -0.025em; }
+  p { margin: 14px 0 0; }
+  .btn { align-self: stretch; }
+  @media (min-width: 768px) {
+    .cta { padding: 72px var(--pad); flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 40px; }
+    h2 { font-size: calc(56 * var(--t)); }
+    p { font-size: 20px; }
+    .btn { align-self: auto; }
+  }
+  @media (min-width: 1200px) {
+    .cta { padding: 88px var(--pad); }
+    h2 { font-size: calc(72 * var(--u)); }
+    p { margin-top: 18px; font-size: 22px; }
+  }
+</style>

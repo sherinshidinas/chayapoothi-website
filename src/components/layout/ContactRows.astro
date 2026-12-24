@@ -1,0 +1,32 @@
+---
+/** WhatsApp and Instagram rows, used on the homepage. */
+import { business } from '../../data/business';
+---
+
+<div class="contact">
+  <a href={`https://wa.me/${business.whatsapp.number}`} rel="noopener">
+    <span class="font-display">WhatsApp</span><span>{business.whatsapp.display}</span>
+  </a>
+  <a href={business.instagram.url} rel="noopener">
+    <span class="font-display">Instagram</span><span>{business.instagram.handle}</span>
+  </a>
+</div>
+
+<style>
+  .contact { margin-top: 24px; border-top: 2px solid currentColor; }
+  a {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+    padding: 16px 0; text-decoration: none;
+  }
+  a + a { border-top: 1px solid rgba(58, 36, 48, .3); }
+  a .font-display { font-size: 26px; }
+  a:hover .font-display { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  @media (min-width: 768px) {
+    .contact { margin-top: 32px; }
+    a .font-display { font-size: 28px; }
+  }
+  @media (min-width: 1200px) {
+    a { padding: 18px 0; }
+    a .font-display { font-size: 36px; }
+  }
+</style>

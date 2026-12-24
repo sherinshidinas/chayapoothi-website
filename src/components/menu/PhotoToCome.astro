@@ -1,0 +1,25 @@
+---
+/** Shown instead of a food photo we do not have yet. Never replace with a made-up picture. */
+interface Props { class?: string; size?: number }
+const { class: className } = Astro.props;
+---
+
+<div class:list={['to-come', className]} role="img" aria-label="Photo to come">
+  <span aria-hidden="true">Photo<br />to come</span>
+</div>
+
+<style>
+  .to-come {
+    position: relative; aspect-ratio: 1; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .to-come::before {
+    content: ''; position: absolute; width: 64%; aspect-ratio: 1;
+    border-radius: 18%; transform: rotate(45deg);
+    background: var(--color-tray); box-shadow: inset 0 0 0 8px var(--color-tray-inner);
+  }
+  .to-come span {
+    position: relative; text-align: center; color: var(--color-tray-text);
+    font-family: var(--font-serif); font-size: clamp(16px, 2vw, 22px); line-height: 1.15;
+  }
+</style>

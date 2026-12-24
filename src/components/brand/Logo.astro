@@ -1,0 +1,28 @@
+---
+/**
+ * The Malayalam logo. Use it only in the home hero (full), the header and the
+ * footer (wordmark). It is never used as decoration.
+ */
+import { CUP, WORDMARK, VIEWBOX_FULL, VIEWBOX_WORDMARK } from '../../assets/brand/logo-paths';
+
+interface Props {
+  variant?: 'full' | 'wordmark';
+  class?: string;
+  [key: `data-${string}`]: unknown;
+}
+// `rest` carries the parent's scoped-style attribute, so `class` styles apply.
+const { variant = 'wordmark', class: className, ...rest } = Astro.props;
+const full = variant === 'full';
+---
+
+<svg
+  class={className}
+  {...rest}
+  viewBox={full ? VIEWBOX_FULL : VIEWBOX_WORDMARK}
+  role="img"
+  aria-label="Chayapoothi"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <path fill="currentColor" fill-rule="evenodd" d={WORDMARK}></path>
+  {full && <path fill="currentColor" fill-rule="evenodd" d={CUP}></path>}
+</svg>

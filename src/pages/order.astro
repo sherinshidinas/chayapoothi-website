@@ -1,0 +1,42 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OrderFlow from '../components/order/OrderFlow';
+import { business } from '../data/business';
+import { orderCopy } from '../data/content';
+import { getItem } from '../data/menu';
+import { stallOptions } from '../lib/events';
+
+const pathil = getItem('pathil');
+const empty = await getImage({ src: pathil.photo!.src, width: 660, format: 'webp' });
+
+const notice = business.orderNoticeDays;
+const noticeText =
+  notice.value === null
+    ? notice.placeholder
+    : notice.value === 0
+      ? 'You can order for today.'
+      : `Please order at least ${notice.value} ${notice.value === 1 ? 'day' : 'days'} ahead.`;
+---
+
+<BaseLayout title="Your order" current="/order/" orderBar={false} bg="steam" description="Check your Chayapoothi order and send it to us on WhatsApp.">
+  <div class="order-page">
+    <OrderFlow
+      client:load
+      stalls={stallOptions()}
+      noticeDays={notice.value}
+      noticeText={noticeText}
+      hours={business.orderHours.value}
+      collection={{ value: business.collection.value, placeholder: business.collection.placeholder }}
+      delivery={{ value: business.delivery.value, placeholder: business.delivery.placeholder }}
+      whatsappDisplay={business.whatsapp.display}
+      confirmNote={orderCopy.confirmNote}
+      sendNote={orderCopy.sendNote}
+      emptyImage={{ src: empty.src, width: 660, height: 660, alt: pathil.photo!.alt }}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .order-page { background: var(--color-steam); min-height: 60vh; }
+</style>

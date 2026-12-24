@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import ContactRows from '../layout/ContactRows.astro';
+import { home, photos } from '../../data/content';
+---
+
+<section id="about" class="about" aria-labelledby="about-title">
+  <Image
+    src={photos.team.src}
+    alt={photos.team.alt}
+    widths={[480, 800, 1200]}
+    sizes="(min-width: 1200px) 54vw, 100vw"
+    class="about__photo"
+  />
+  <div class="about__body">
+    <h2 id="about-title" class="font-display">{home.aboutTitle}</h2>
+    <div class="about__text">
+      <p>{home.aboutText}</p>
+      <p class:list={{ tbc: !home.aboutStory.value }}>{home.aboutStory.value ?? home.aboutStory.placeholder}</p>
+      <ContactRows />
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { background: var(--color-steam); color: var(--color-board); }
+  .about__photo { display: block; width: 100%; height: 300px; object-fit: cover; object-position: 50% 30%; }
+  .about__body { padding: 36px 20px 16px; }
+  h2 { font-size: 42px; line-height: 1.02; letter-spacing: -0.025em; }
+  .about__text p { margin: 22px 0 0; }
+  .about__text p + p { margin-top: 14px; }
+
+  @media (min-width: 768px) {
+    .about__photo { height: calc(600 * var(--t)); object-position: 50% 0%; }
+    .about__body { padding: 56px var(--pad) 40px; display: flex; gap: 48px; align-items: flex-start; }
+    h2 { flex: 0 0 calc(300 * var(--t)); font-size: calc(50 * var(--t)); line-height: 1; }
+    .about__text { flex: 1 1 0; }
+    .about__text p:first-child { margin-top: 0; }
+  }
+
+  @media (min-width: 1200px) {
+    .about { display: flex; align-items: stretch; }
+    .about__photo { flex: 0 0 54%; width: 54%; height: calc(780 * var(--u)); object-position: 50% 30%; }
+    .about__body {
+      flex: 1 1 0; display: flex; flex-direction: column; gap: 32px;
+      padding: calc(88 * var(--u)) var(--pad) calc(64 * var(--u)) calc(72 * var(--u));
+    }
+    h2 { flex: none; font-size: calc(58 * var(--u)); line-height: 1.02; }
+    .about__text { display: flex; flex-direction: column; flex: 1 1 auto; }
+    .about__text p { font-size: 22px; max-width: 27em; }
+    .about__text p:first-child { margin-top: 0; }
+    .about__text :global(.contact) { margin-top: auto; }
+  }
+</style>
