@@ -3,7 +3,8 @@
  *
  * Principles
  * - One easing family (expo/power4 out), 0.8–1.3 s for reveals, 60–90 ms staggers.
- * - Things arrive once and then stay still. Nothing loops or floats.
+ * - Things arrive once and then stay still. The only loops are the slow float of
+ *   the cut-outs on the menu plate and in the tea room (CSS), off for reduced motion.
  * - Movement follows the content: text rises out of a line mask, photographs are
  *   unveiled from the bottom like a blind, layers drift at different depths.
  * - Loaded after the page is idle, so it never delays the first paint. The hero
@@ -15,8 +16,7 @@
  * - [data-split]          heading lines rise out of a mask when scrolled into view.
  * - [data-reveal]         fades up once. [data-reveal="stagger"] does it child by child.
  * - [data-reveal-img]     the photograph inside is unveiled from the bottom, with a slow settle.
- * - [data-depth="0.12"]   drifts at that rate while crossing the screen (tablet and up).
- * - [data-arch-rise]      the tea-room arch flattens as the section rises into view.
+ * - [data-depth="0.12"]   drifts at that rate while crossing the screen (tablet and up);
  */
 
 type Gsap = typeof import('gsap').gsap;
@@ -103,27 +103,11 @@ function parallax(gsap: Gsap) {
   });
 }
 
-function archRise(gsap: Gsap) {
-  gsap.utils.toArray<HTMLElement>('[data-arch-rise]').forEach((el) => {
-    const r = (k: number) => () => `50% ${Math.round(el.offsetWidth * k)}px`;
-    gsap.fromTo(
-      el,
-      { borderTopLeftRadius: r(0.2), borderTopRightRadius: r(0.2) },
-      {
-        borderTopLeftRadius: r(0.06),
-        borderTopRightRadius: r(0.06),
-        ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 20%', scrub: 0.6, invalidateOnRefresh: true },
-      },
-    );
-  });
-}
-
 /** Start motion for the current page. Safe to call on every page. */
 export function startMotion() {
   whenIdle(async () => {
     if (!window.matchMedia(NO_REDUCE).matches) return;
-    if (!document.querySelector('[data-split], [data-reveal], [data-reveal-img], [data-depth], [data-arch-rise]')) return;
+    if (!document.querySelector('[data-split], [data-reveal], [data-reveal-img], [data-depth]')) return;
     const { gsap, SplitText } = await loadGsap();
     await document.fonts.ready;
     gsap.matchMedia().add(NO_REDUCE, () => {
@@ -131,7 +115,6 @@ export function startMotion() {
       reveals(gsap);
       if (window.matchMedia('(min-width: 768px)').matches) {
         parallax(gsap);
-        archRise(gsap);
       }
     });
   });

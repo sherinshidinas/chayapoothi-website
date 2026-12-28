@@ -96,7 +96,7 @@ const no = (n: number) => String(n).padStart(2, '0');
                         <Image src={lead.src} alt="" widths={[480, 800, 1200]} sizes="(min-width: 1200px) 40vw, (min-width: 768px) 55vw, 100vw" />
                       </a>
                       {more.slice(0, 2).map((p, j) => (
-                        <figure class:list={['ch__more', `ch__more--${j + 1}`]} data-depth={j === 0 ? '0.08' : '0.14'}>
+                        <figure class:list={['ch__more', `ch__more--${j + 1}`]}>
                           <Image src={p.src} alt={p.alt} widths={[320, 560, 800]} sizes="(min-width: 768px) 22vw, 45vw" />
                         </figure>
                       ))}
@@ -117,11 +117,11 @@ const no = (n: number) => String(n).padStart(2, '0');
 <style>
   /* Masthead */
   .top { padding: calc(var(--header-h) + 40px) 0 var(--section); }
-  .top__grid { display: grid; gap: 48px; }
+  .top__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .top__title { margin-top: 18px; color: var(--color-steam); }
-  .top__intro { margin-top: 20px; max-width: 30em; color: rgba(240, 228, 224, 0.78); }
+  .top__intro { margin-top: 20px; max-width: 30em; color: rgba(248, 229, 198, 0.78); }
   .top__ig { margin-top: 28px; }
-  .top__ticket :global(.next) { box-shadow: inset 0 0 0 1px rgba(196, 139, 95, 0.28); background-color: var(--color-board-deep); }
+  .top__ticket :global(.next) { box-shadow: inset 0 0 0 1px rgba(193, 112, 52, 0.28); background-color: var(--color-board-deep); }
 
   /* Also coming up */
   .later { padding: 56px 0; }
@@ -147,16 +147,15 @@ const no = (n: number) => String(n).padStart(2, '0');
   .ch__when { margin-top: 14px; font: italic 400 1.25rem/1.3 var(--font-serif); }
   .ch__link { margin-top: 24px; }
 
-  .ch__photos { position: relative; padding-bottom: 18%; }
-  .ch__lead { display: block; width: 78%; overflow: hidden; aspect-ratio: 4 / 5; }
+  /* Photographs on a plain grid: the lead across the top, up to two more beneath it. */
+  .ch__photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ch__lead { grid-column: 1 / -1; display: block; overflow: hidden; aspect-ratio: 16 / 10; }
+  .ch__photos--1 .ch__more--1 { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
   .ch__lead :global(img), .ch__more :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .ch__lead :global(img) { transition: transform 1.2s var(--ease-out); }
   .ch__lead:hover :global(img) { transform: scale(1.03); }
-  .ch__more { position: absolute; margin: 0; overflow: hidden; outline: 8px solid var(--color-ivory); }
-  .ch__more--1 { right: 0; bottom: 0; width: 44%; aspect-ratio: 4 / 5; }
-  .ch__more--2 { right: 4%; top: 10%; width: 30%; aspect-ratio: 1; }
-  .ch__photos--0 { padding-bottom: 0; }
-  .ch__photos--gap { width: 78%; aspect-ratio: 4 / 3; min-height: 0; padding: 0; }
+  .ch__more { margin: 0; overflow: hidden; aspect-ratio: 4 / 5; }
+  .ch__photos--gap { display: flex; aspect-ratio: 16 / 10; min-height: 0; padding: 0; }
 
   @media (min-width: 768px) {
     .top { padding-top: calc(var(--header-h) + 64px); }

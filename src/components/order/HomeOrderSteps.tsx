@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import QtyControl from './QtyControl';
 import { cartLines, setDetail, useCart, useDetails, useRequests } from '../../stores/order';
-import { formatDay, formatTime } from '../../lib/whatsapp';
+import { ORDER_GREETING, formatDay, formatTime } from '../../lib/whatsapp';
 
 interface Item {
   id: string;
@@ -11,7 +11,7 @@ interface Item {
 
 interface Props {
   items: Item[];
-  /** "+91 85904 40089", shown on the message slip. */
+  /** "+91 89210 50055", shown on the message slip. */
   whatsappDisplay: string;
 }
 
@@ -40,10 +40,10 @@ export default function HomeOrderSteps({ items, whatsappDisplay }: Props) {
       <div className="slip__chat">
         <div className="slip__bubble" aria-live="polite">
           <p className="visually-hidden">Preview of your WhatsApp message:</p>
-          <p>Hello Chayapoothi, I would like to order:</p>
+          <p>{ORDER_GREETING}</p>
           <p className="slip__lines">
             {empty ? (
-              <span className="slip__empty">Your snacks and teas appear here</span>
+              <span className="slip__empty">Your snacks appear here</span>
             ) : (
               <>
                 {lines.map((l) => (

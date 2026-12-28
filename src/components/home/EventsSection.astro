@@ -1,7 +1,7 @@
 ---
 /**
- * Events on the homepage: our own stall photographs, layered, beside the
- * next-event ticket and a short ledger of where we have been.
+ * Events on the homepage: the next-event card and a short ledger of where we
+ * have been, beside two of our own stall photographs set side by side.
  */
 import { Image } from 'astro:assets';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -14,23 +14,21 @@ const { next, past } = getEvents();
 ---
 
 <section id="events" class="events section surface-parchment" aria-labelledby="events-title">
+  <div class="wrap">
+    <p class="sec-bar">{home.events.eyebrow}</p>
+  </div>
   <div class="wrap events__grid">
-    <div class="events__photos">
-      <figure class="events__main">
-        <div class="events__img" data-reveal-img>
-          <Image src={photos.stallEvening.src} alt={photos.stallEvening.alt} widths={[480, 760, 1100]} sizes="(min-width: 1200px) 30vw, (min-width: 768px) 40vw, 80vw" />
-        </div>
-        <figcaption class="t-small t-soft">{home.events.caption}</figcaption>
-      </figure>
-      <figure class="events__second" data-depth="0.1">
-        <div class="events__img" data-reveal-img>
-          <Image src={photos.stallDay.src} alt={photos.stallDay.alt} widths={[320, 520, 760]} sizes="(min-width: 1200px) 16vw, (min-width: 768px) 22vw, 44vw" />
-        </div>
-      </figure>
-    </div>
+    <figure class="events__photos">
+      <div class="events__img" data-reveal-img>
+        <Image src={photos.stallEvening.src} alt={photos.stallEvening.alt} widths={[400, 640, 900]} sizes="(min-width: 1024px) 20vw, 50vw" />
+      </div>
+      <div class="events__img" data-reveal-img>
+        <Image src={photos.stallDay.src} alt={photos.stallDay.alt} widths={[400, 640, 900]} sizes="(min-width: 1024px) 20vw, 50vw" />
+      </div>
+      <figcaption class="t-small t-soft">{home.events.caption}</figcaption>
+    </figure>
 
     <div class="events__text">
-      <p class="kicker">{home.events.eyebrow}</p>
       <h2 id="events-title" class="t-h1 events__title" set:html={home.events.title} data-split />
       <p class="t-lead t-soft events__intro" data-reveal>{home.events.intro}</p>
 
@@ -70,16 +68,13 @@ const { next, past } = getEvents();
 </section>
 
 <style>
-  .events__grid { display: grid; gap: 56px; }
-  .events__photos { position: relative; padding-bottom: 48px; }
-  .events__main { width: 74%; }
-  .events__img { overflow: hidden; }
-  .events__main .events__img :global(img) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 62%; }
-  .events__main figcaption { margin-top: 10px; }
-  .events__second { position: absolute; right: 0; bottom: 0; width: 44%; outline: 6px solid var(--color-parchment); }
-  .events__second .events__img :global(img) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .events__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 40px; }
+  .events__photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+  .events__img { overflow: hidden; background: var(--color-sand); }
+  .events__img :global(img) { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 62%; }
+  .events__photos figcaption { grid-column: 1 / -1; margin-top: 4px; }
 
-  .events__title { margin-top: 18px; }
+  .events__title { margin-top: 0; }
   .events__intro { margin-top: 16px; max-width: 30em; }
   .events__next { margin-top: 36px; }
   .events__past { margin-top: 48px; }
@@ -98,14 +93,15 @@ const { next, past } = getEvents();
 
   @media (min-width: 768px) {
     .events__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
-    .events__photos { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + 24px); }
-    .events__text { grid-column: 7 / span 6; }
+    .events__grid { margin-top: 56px; }
+    .events__text { grid-column: 1 / span 6; grid-row: 1; }
+    .events__photos { grid-column: 8 / span 5; grid-row: 1; position: sticky; top: calc(var(--header-h) + 24px); }
     .events__past a { grid-template-columns: 10.5rem 1fr; column-gap: 24px; }
     .events__date { grid-row: span 2; padding-top: 6px; }
     .events__sample { display: block; margin: 4px 0 0; }
   }
   @media (min-width: 1200px) {
-    .events__photos { grid-column: 1 / span 5; }
-    .events__text { grid-column: 7 / span 5; }
+    .events__text { grid-column: 1 / span 6; }
+    .events__photos { grid-column: 8 / span 5; }
   }
 </style>

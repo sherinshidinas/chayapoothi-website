@@ -12,8 +12,8 @@ export const business = {
 
   whatsapp: {
     /** Country code + number, digits only. Used for wa.me links. */
-    number: '918590440089',
-    display: '+91 85904 40089',
+    number: '918921050055',
+    display: '+91 89210 50055',
   },
   instagram: {
     handle: '@chayapoothi',

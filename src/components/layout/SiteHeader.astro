@@ -81,7 +81,7 @@ const { home = false, current, tone = 'light' } = Astro.props;
     color: var(--color-ink);
     transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease, transform 0.5s var(--ease-out);
   }
-  .site-header.is-solid { background: rgba(247, 241, 234, 0.94); backdrop-filter: saturate(1.2) blur(10px); box-shadow: 0 1px 0 var(--line); }
+  .site-header.is-solid { background: rgba(249, 242, 231, 0.94); backdrop-filter: saturate(1.2) blur(10px); box-shadow: 0 1px 0 var(--line); }
   .site-header.is-hidden { transform: translateY(-100%); }
   /* Dark tone: sits over the hero until the page scrolls. */
   .site-header[data-tone='dark'] { position: fixed; left: 0; right: 0; }
@@ -109,7 +109,7 @@ const { home = false, current, tone = 'light' } = Astro.props;
   /* Order link: bag + count on phones, a pill from 900px. */
   .site-header__actions :global(.header-order) {
     position: relative; display: inline-flex; align-items: center; gap: 10px;
-    height: 44px; padding: 0 10px; border-radius: 999px;
+    height: 44px; padding: 0 10px; border-radius: 2px;
     font-size: 0.875rem; font-weight: 600; text-decoration: none; white-space: nowrap;
   }
   .site-header__actions :global(.header-order__text) { display: none; }
@@ -129,29 +129,31 @@ const { home = false, current, tone = 'light' } = Astro.props;
       font-size: 0.875rem; font-weight: 500; letter-spacing: 0.02em;
     }
     .site-header__nav > a { position: relative; display: block; padding: 12px 0; text-decoration: none; white-space: nowrap; }
-    /* Hover: underline grows from the centre. Active page: a small copper arch above the word. */
+    /* Hover: underline grows from the centre. Active page: the underline stays, in copper. */
     .site-header__nav > a span {
       background: linear-gradient(currentColor, currentColor) 50% 100% / 0% 1px no-repeat;
       padding-bottom: 4px; transition: background-size 0.45s var(--ease-out);
     }
     .site-header__nav > a:hover span { background-size: 100% 1px; }
-    .site-header__nav > a[aria-current='page']::before {
-      content: ""; position: absolute; left: 50%; top: 0; width: 8px; height: 10px; margin-left: -4px; box-sizing: border-box;
-      border: 1.25px solid var(--color-clay); border-bottom: 0; border-radius: 8px 8px 0 0;
+    .site-header__nav > a[aria-current='page'] span {
+      background-image: linear-gradient(var(--color-clay), var(--color-clay)); background-size: 100% 1px;
     }
-    .site-header[data-tone='dark']:not(.is-solid) .site-header__nav > a[aria-current='page']::before { border-color: var(--color-copper); }
+    .site-header[data-tone='dark']:not(.is-solid) .site-header__nav > a[aria-current='page'] span {
+      background-image: linear-gradient(var(--color-copper), var(--color-copper));
+    }
     .menu-button { display: none; }
 
     .site-header__actions :global(.header-order) {
       height: 42px; padding: 0 6px 0 18px; gap: 12px;
+      font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase;
       background: var(--color-ink); color: var(--color-ivory); transition: background-color 0.3s ease;
     }
     .site-header[data-tone='dark']:not(.is-solid) .site-header__actions :global(.header-order) { background: var(--color-milktea); color: var(--color-ink); }
-    .site-header__actions :global(.header-order:hover) { background: var(--color-munthiri); color: var(--color-ivory); }
+    .site-header__actions :global(.header-order:hover) { background: var(--color-roast); color: var(--color-ivory); }
     .site-header__actions :global(.header-order__text) { display: inline; }
     .site-header__actions :global(.header-order__icon) { display: none; }
     .site-header__actions :global(.header-order__count) {
-      position: static; min-width: 30px; height: 30px; border-radius: 15px; font-size: 0.75rem;
+      position: static; min-width: 30px; height: 30px; border-radius: 2px; font-size: 0.75rem; letter-spacing: 0;
       background: rgba(255, 255, 255, 0.16); color: inherit;
     }
     .site-header__actions :global(.header-order--empty) { padding-right: 18px; }

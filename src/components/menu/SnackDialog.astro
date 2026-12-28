@@ -6,6 +6,9 @@
 import { X } from 'lucide-react';
 import QtyControl from '../order/QtyControl';
 import MenuPhoto from './MenuPhoto.astro';
+import Plate from './Plate.astro';
+import { home } from '../../data/content';
+import { isOrderable } from '../../data/menu';
 import type { MenuItem } from '../../data/types';
 
 interface Props {
@@ -15,7 +18,16 @@ const { item } = Astro.props;
 ---
 
 <dialog class="snack-dialog" id={`detail-${item.id}`} aria-labelledby={`detail-${item.id}-title`}>
-  <MenuPhoto item={item} class="snack-dialog__photo" widths={[480, 800, 1100]} sizes="(min-width: 768px) 52vw, 100vw" />
+  {
+    /* A snack with a cut-out sits on its plate, as everywhere else; the rest keep their photo or placeholder. */
+    home.menu.cutouts[item.id] ? (
+      <div class="snack-dialog__photo snack-dialog__photo--plate">
+        <Plate item={item} size="lg" sizes="(min-width: 768px) 34vw, 70vw" />
+      </div>
+    ) : (
+      <MenuPhoto item={item} class="snack-dialog__photo" widths={[480, 800, 1100]} sizes="(min-width: 768px) 52vw, 100vw" />
+    )
+  }
   <div class="snack-dialog__body">
     <button type="button" class="snack-dialog__close" data-dialog-close aria-label="Close">
       <X size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -28,6 +40,12 @@ const { item } = Astro.props;
       {item.allergens ? item.allergens : <span class="tbc">[To be confirmed]</span>}
       {' '}If you have an allergy, please ask us on WhatsApp before you order.
     </div>
-    <div><QtyControl client:visible id={item.id} name={item.name} available={item.available} /></div>
+    {
+      isOrderable(item) ? (
+        <div><QtyControl client:visible id={item.id} name={item.name} available={item.available} /></div>
+      ) : (
+        <p class="t-small t-soft">Poured at the stall. Not part of the pre-order.</p>
+      )
+    }
   </div>
 </dialog>

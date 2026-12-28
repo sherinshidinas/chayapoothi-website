@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import QtyControl from './QtyControl';
+import SnackPlate, { type PlateCut } from './SnackPlate';
 import Picker from '../ui/Picker';
 import {
   cartLines,
@@ -36,8 +37,90 @@ export interface OrderFlowProps {
   whatsappDisplay: string;
   confirmNote: string;
   sendNote: string;
-  /** Static image of an Irachi Pathil for the empty state. */
-  emptyImage: { src: string; width: number; height: number; alt: string; stock?: boolean };
+  /** Words and starter snacks for the empty order (an empty plate). */
+  empty: EmptyCopy;
+  /** Cut-out of every snack that has one, by menu id, for the plate. */
+  cuts: Record<string, PlateCut>;
+  /** Lead-in for the names of stock pictures on the plate. */
+  plateStockLabel: string;
+}
+
+export interface EmptyStarter {
+  id: string;
+  name: string;
+  available: boolean;
+}
+
+export interface EmptyCopy {
+  label: string;
+  titleLead: string;
+  titleEm: string;
+  text: string;
+  startWith: string;
+  plateNote: string;
+  all: string;
+  starters: EmptyStarter[];
+}
+
+/**
+ * Nothing ordered yet: an empty plate. Hovering or focusing a starter snack
+ * previews it on the plate; its Add button puts it in the order, and the form
+ * takes over. The plate itself is decoration (the starters carry the names).
+ */
+function EmptyPlate({ empty, cuts }: { empty: EmptyCopy; cuts: Record<string, PlateCut> }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const shown = empty.starters.find((s) => s.id === preview);
+  return (
+    <div className="flow-empty">
+      <div className="flow-empty__text">
+        <p className="t-label t-accent">{empty.label}</p>
+        <h1 className="t-h1">
+          {empty.titleLead} <em>{empty.titleEm}</em>
+        </h1>
+        <p className="t-lead t-soft">{empty.text}</p>
+        {empty.starters.length > 0 && (
+          <div className="starters">
+            <p className="starters__label">{empty.startWith}</p>
+            <ul className="starters__list">
+              {empty.starters.map((s) => {
+                const cut = cuts[s.id];
+                return (
+                <li
+                  key={s.id}
+                  className="starter"
+                  onMouseEnter={() => setPreview(s.id)}
+                  onMouseLeave={() => setPreview(null)}
+                  onFocus={() => setPreview(s.id)}
+                  onBlur={() => setPreview(null)}
+                >
+                  <span className="starter__dish">
+                    {cut ? (
+                      <img src={cut.src} width={cut.width} height={cut.height} alt="" loading="lazy" />
+                    ) : (
+                      <span className="starter__letter" aria-hidden="true">{s.name.charAt(0)}</span>
+                    )}
+                  </span>
+                  <span className="starter__name">{s.name}</span>
+                  <span className="starter__tag">{cut?.stock ? 'Stock image' : ''}</span>
+                  <QtyControl id={s.id} name={s.name} available={s.available} />
+                </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+        <a href="/snacks/" className="btn btn--ghost flow-empty__all">{empty.all}</a>
+      </div>
+      <div className="flow-empty__plate">
+        <SnackPlate
+          items={shown ? [{ id: shown.id, name: shown.name, qty: 1 }] : []}
+          cuts={cuts}
+          note={empty.plateNote}
+          className="snack-plate--lg"
+        />
+      </div>
+    </div>
+  );
 }
 
 type Step = 1 | 2 | 3;
@@ -203,31 +286,13 @@ export default function OrderFlow(props: OrderFlowProps) {
   }
 
   if (!hasItems) {
-    return (
-      <div className="flow-empty">
-        <div className="flow-empty__text">
-          <p className="t-label t-accent">Your order</p>
-          <h1 className="t-h1">Your order is empty</h1>
-          <p className="t-lead t-soft">Choose a few snacks and a tea to begin.</p>
-          <a href="/snacks/" className="btn btn--primary">See snacks and tea</a>
-        </div>
-        <div className="flow-empty__photo">
-          <img
-            src={props.emptyImage.src}
-            width={props.emptyImage.width}
-            height={props.emptyImage.height}
-            alt={props.emptyImage.alt}
-            className="flow-empty__img"
-          />
-          {props.emptyImage.stock && <span className="stock-tag">Stock image</span>}
-        </div>
-      </div>
-    );
+    return <EmptyPlate empty={props.empty} cuts={props.cuts} />;
   }
 
   /* ---------------------------------------------------------- the form */
 
   const stepNames = ['Order', 'Details', 'Send'];
+  const stockOnPlate = lines.filter((l) => props.cuts[l.id]?.stock).map((l) => l.name);
 
   return (
     <div className="flow" data-step={step}>
@@ -259,7 +324,14 @@ export default function OrderFlow(props: OrderFlowProps) {
           <section className="flow__items" aria-labelledby="o-items-title">
             <div className="flow__num">
               <span className="flow__n" aria-hidden="true">01</span>
-              <h2 id="o-items-title" className="t-h3">Your snacks and teas</h2>
+              <h2 id="o-items-title" className="t-h3">Your snacks</h2>
+            </div>
+            <div className="flow__plated">
+            <div className="flow__plate">
+              <SnackPlate items={lines} cuts={props.cuts} note={props.empty.plateNote} />
+              {stockOnPlate.length > 0 && (
+                <p className="flow__plate-note">{props.plateStockLabel}: {stockOnPlate.join(', ')}</p>
+              )}
             </div>
             <div className="flow__lines">
               {lines.map((l) => (
@@ -280,7 +352,8 @@ export default function OrderFlow(props: OrderFlowProps) {
                 </div>
               ))}
             </div>
-            <a href="/snacks/" className="text-link">+ Add more snacks or tea</a>
+            </div>
+            <a href="/snacks/" className="text-link">+ Add more snacks</a>
             <div className="field">
               <label htmlFor="o-extra">Something not on our menu? (optional)</label>
               <input

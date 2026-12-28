@@ -4,7 +4,7 @@
  * the interactive control when it scrolls into view.
  */
 import QtyControl from './QtyControl';
-import { getItem } from '../../data/menu';
+import { getItem, isOrderable } from '../../data/menu';
 
 interface Props {
   id: string;
@@ -14,6 +14,7 @@ interface Props {
 }
 const { id, tone = 'light', eager = false } = Astro.props;
 const item = getItem(id);
+if (!isOrderable(item)) throw new Error(`"${id}" is a drink: drinks are poured at the stall and cannot be pre-ordered`);
 ---
 
 {

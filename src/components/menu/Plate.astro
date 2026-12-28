@@ -1,0 +1,83 @@
+---
+/**
+ * A snack on a round plate seen from above: parchment, a raised rim, a copper
+ * hairline and a dashed inner ring. The snack sits on it as a cut-out (no box),
+ * from home.menu.cutouts. A snack without a cut-out gets an empty plate with its
+ * first letter and "Photograph coming", never a made-up picture. Cut-outs made
+ * from stock photographs carry a small "Stock image" note under the plate.
+ */
+import { Image } from 'astro:assets';
+import type { MenuItem } from '../../data/types';
+import { home } from '../../data/content';
+
+interface Props {
+  item: Pick<MenuItem, 'id' | 'name'>;
+  /** Rendered width hint for the cut-out, as an <img sizes> value. */
+  sizes: string;
+  size?: 'md' | 'lg';
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+const { item, sizes, size = 'md', loading = 'lazy', class: className } = Astro.props;
+const c = home.menu.cutouts[item.id];
+---
+
+<span class:list={['plate', `plate--${size}`, className]}>
+  <span class="plate__dish">
+    {
+      c ? (
+        <Image
+          src={c.src}
+          alt={c.alt}
+          class="plate__cut"
+          widths={[240, 400, 640, 900].filter((w) => w <= c.src.width)}
+          sizes={sizes}
+          loading={loading}
+          quality={86}
+        />
+      ) : (
+        <span class="plate__empty" role="img" aria-label={`Photograph of ${item.name} coming soon`}>
+          <span class="plate__letter" aria-hidden="true">{item.name.charAt(0)}</span>
+          <span class="plate__soon" aria-hidden="true">Photograph coming</span>
+        </span>
+      )
+    }
+  </span>
+  {/* The tag slot keeps its height when empty, so plates in a row line up. */}
+  {c?.stock ? <span class="plate__tag">Stock image</span> : <span class="plate__tag" aria-hidden="true" />}
+</span>
+
+<style>
+  .plate { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .plate__dish {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    width: 100%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, var(--color-parchment) 0 61%, rgba(42, 16, 14, 0.05) 62%, var(--color-parchment) 66%, var(--color-sand) 100%);
+    box-shadow: inset 0 0 0 1px var(--line-copper), 0 30px 50px -34px rgba(42, 16, 14, 0.4);
+  }
+  .plate__dish::before {
+    content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed rgba(193, 112, 52, 0.35); pointer-events: none;
+  }
+  .plate__cut {
+    position: relative; width: 74%; height: 74%; object-fit: contain;
+    filter: drop-shadow(0 18px 16px rgba(42, 16, 14, 0.3)) drop-shadow(0 3px 5px rgba(42, 16, 14, 0.2));
+    transition: translate 0.8s var(--ease-out), rotate 0.8s var(--ease-out), scale 0.8s var(--ease-out);
+  }
+  .plate__empty { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--color-clay-ink); }
+  .plate__letter { font: italic 400 clamp(2.5rem, 1.8rem + 2.4vw, 4rem)/1 var(--font-serif); opacity: 0.55; }
+  .plate__soon { font: 600 0.5625rem/1.3 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-ink-soft); text-align: center; }
+  .plate__tag { display: block; min-height: 1em; font: 600 0.5625rem/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-soft); }
+
+  .plate--lg .plate__cut { width: 76%; height: 76%; filter: drop-shadow(0 30px 26px rgba(42, 16, 14, 0.32)) drop-shadow(0 4px 6px rgba(42, 16, 14, 0.2)); }
+  .plate--lg .plate__letter { font-size: clamp(4rem, 3rem + 3vw, 6.5rem); }
+  .plate--lg .plate__soon { font-size: 0.625rem; }
+  .plate--lg .plate__tag { font-size: 0.625rem; }
+
+  /* Lifted a little when its card or button is hovered. */
+  :global(:hover) > .plate .plate__cut,
+  :global(:focus-visible) > .plate .plate__cut { translate: 0 -8px; rotate: 3deg; scale: 1.03; }
+  @media (prefers-reduced-motion: no-preference) {
+    .plate--lg .plate__cut { animation: plate-float 6.5s ease-in-out infinite; }
+  }
+  @keyframes plate-float { 50% { translate: 0 -12px; rotate: 2deg; } }
+</style>

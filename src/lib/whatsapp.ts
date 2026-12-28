@@ -2,7 +2,10 @@
  * Builds the WhatsApp messages. Pure functions, no prices or totals, ever.
  */
 
-export const WHATSAPP_NUMBER = '918590440089';
+import { business } from '../data/business';
+
+/** From src/data/business.ts, the one place the number is kept. */
+export const WHATSAPP_NUMBER = business.whatsapp.number;
 
 export function waLink(text: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -65,7 +68,7 @@ export function validateOrder(
   opts: { hasItems: boolean; minDate?: string | null },
 ): OrderErrors {
   const e: OrderErrors = {};
-  if (!opts.hasItems) e.items = 'Add at least one snack or tea';
+  if (!opts.hasItems) e.items = 'Add at least one snack';
   if (!d.date) e.date = 'Choose a date';
   else if (opts.minDate && d.date < opts.minDate) e.date = 'Choose a later date';
   if (!d.time) e.time = 'Choose a time';
@@ -73,6 +76,9 @@ export function validateOrder(
   if (phoneDigits(d.phone).length < 10) e.phone = 'Enter a number with at least 10 digits';
   return e;
 }
+
+/** First line of every order message; it says the order came through the website. */
+export const ORDER_GREETING = 'Hello Chayapoothi, I’m ordering through your website. I would like to order:';
 
 /** Lines of the order message. Empty fields show as [date], [name] etc. in the preview. */
 export function orderMessage(
@@ -86,7 +92,7 @@ export function orderMessage(
     ...(d.extra.trim() ? [`Also: ${d.extra.trim()}`] : []),
   ];
   return [
-    'Hello Chayapoothi, I would like to order:',
+    ORDER_GREETING,
     '',
     ...lines.map((l) => `${l.qty} ${l.name}`),
     ...also,

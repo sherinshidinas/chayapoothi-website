@@ -7,16 +7,11 @@ const { past } = getEvents();
 const been = past.length ? past.map((e) => e.name).join(', ') : null;
 ---
 
-<!-- Invite: a deep aubergine room with one big sentence to finish. It flows straight into the footer. -->
-<section id="invite" class="invite section surface-aubergine on-dark" aria-labelledby="invite-title">
-  <svg class="invite__arch" viewBox="0 0 400 520" aria-hidden="true" focusable="false">
-    <path d="M10 520V200a190 190 0 0 1 380 0v320" fill="none" stroke="currentColor" stroke-width="1" />
-    <path d="M40 520V206a160 160 0 0 1 320 0v314" fill="none" stroke="currentColor" stroke-width="0.6" />
-  </svg>
-
+<!-- Invite: the board surface with one big sentence to finish. It flows straight into the footer. -->
+<section id="invite" class="invite section surface-board on-dark" aria-labelledby="invite-title">
   <div class="wrap invite__inner">
     <div class="invite__head">
-      <p class="kicker">{home.invite.eyebrow}</p>
+      <p class="sec-bar">{home.invite.eyebrow}</p>
       <h2 id="invite-title" class="t-h1 invite__title" data-split set:html={home.invite.title} />
       <p class="t-lead invite__intro" data-reveal>{home.invite.intro}</p>
     </div>
@@ -47,21 +42,11 @@ const been = past.length ? past.map((e) => e.name).join(', ') : null;
 </section>
 
 <style>
-  .invite {
-    position: relative; overflow: hidden;
-    background:
-      radial-gradient(ellipse 60% 70% at 85% 10%, rgba(122, 31, 61, 0.55), transparent 70%),
-      var(--grain-dark),
-      var(--color-board);
-  }
-  .invite__arch {
-    position: absolute; right: -12%; top: 40px; width: min(72vw, 520px); height: auto;
-    color: var(--color-copper); opacity: 0.22; pointer-events: none;
-  }
+  .invite { position: relative; overflow: hidden; }
   .invite__inner { position: relative; }
-  .invite__head { max-width: 760px; }
-  .invite__title { margin-top: 18px; color: var(--color-steam); }
-  .invite__intro { margin-top: 18px; max-width: 32em; color: rgba(240, 228, 224, 0.78); }
+  .invite__head { max-width: none; }
+  .invite__title { margin-top: 40px; color: var(--color-steam); }
+  .invite__intro { margin-top: 18px; max-width: 32em; color: rgba(248, 229, 198, 0.78); }
 
   .invite__starter { margin-top: 48px; }
 
@@ -69,7 +54,7 @@ const been = past.length ? past.map((e) => e.name).join(', ') : null;
   .invite :global(.starter) { display: flex; flex-direction: column; gap: 22px; }
   .invite :global(.starter__part) { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .invite :global(.starter label) {
-    font: 600 0.8125rem/1.3 var(--font-sans); letter-spacing: 0.02em; color: rgba(240, 228, 224, 0.7);
+    font: 600 0.8125rem/1.3 var(--font-sans); letter-spacing: 0.02em; color: rgba(248, 229, 198, 0.7);
   }
   .invite :global(.starter__field) {
     display: flex; width: 100%; min-width: 0; height: 56px; box-sizing: border-box;
@@ -83,7 +68,7 @@ const been = past.length ? past.map((e) => e.name).join(', ') : null;
   }
   .invite :global(input.starter__field) { padding: 0; border-width: 0 0 1px; border-radius: 0; background: transparent; }
   .invite :global(.starter__field input::placeholder) ,
-  .invite :global(input.starter__field::placeholder) { color: rgba(240, 228, 224, 0.4); }
+  .invite :global(input.starter__field::placeholder) { color: rgba(248, 229, 198, 0.4); }
   .invite :global(.starter__field:focus-within),
   .invite :global(input.starter__field:focus) { outline: none; border-bottom-color: var(--color-milktea); box-shadow: 0 1px 0 var(--color-milktea); }
   .invite :global(.starter__field input:focus) { outline: none; }
@@ -93,13 +78,12 @@ const been = past.length ? past.map((e) => e.name).join(', ') : null;
 
   .invite__facts {
     display: grid; gap: 24px; margin: 72px 0 0; padding-top: 32px;
-    border-top: 1px solid rgba(196, 139, 95, 0.3);
+    border-top: 1px solid rgba(193, 112, 52, 0.3);
   }
   .invite__facts dt { color: var(--color-copper); }
-  .invite__facts dd { margin: 10px 0 0; max-width: 24em; font-size: 0.9375rem; line-height: 1.55; color: rgba(240, 228, 224, 0.82); }
+  .invite__facts dd { margin: 10px 0 0; max-width: 24em; font-size: 0.9375rem; line-height: 1.55; color: rgba(248, 229, 198, 0.82); }
 
   @media (min-width: 768px) {
-    .invite__arch { right: -4%; top: 56px; }
     .invite :global(.starter) { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 18px 22px; }
     .invite :global(.starter__part) { flex-direction: row; align-items: baseline; gap: 16px; }
     .invite :global(.starter label) {
@@ -114,11 +98,11 @@ const been = past.length ? past.map((e) => e.name).join(', ') : null;
   }
   @media (min-width: 1200px) {
     .invite__inner { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
-    .invite__head { grid-column: 1 / 9; }
+    .invite__head { grid-column: 1 / -1; }
+    .invite__head > :not(.sec-bar) { max-width: 760px; }
     .invite__starter { grid-column: 1 / -1; margin-top: 64px; }
     .invite__facts { grid-column: 1 / -1; }
     .invite :global(.starter label), .invite :global(.starter__field) { font-size: 2.5rem; }
     .invite :global(.starter__field) { height: 76px; }
-    .invite__arch { right: 2%; top: 64px; width: 440px; }
   }
 </style>

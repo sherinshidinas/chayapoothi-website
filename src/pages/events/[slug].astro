@@ -71,9 +71,9 @@ const [lead, ...rest] = event.photos;
         <div class="wrap collect__inner">
           <div>
             <h2 id="collect-title" class="t-h3">Order now, collect at the stall</h2>
-            <p class="t-soft">Choose your snacks and teas, then pick “Collect at the stall”. We confirm your order on WhatsApp.</p>
+            <p class="t-soft">Choose your snacks, then pick “Collect at the stall”. We confirm your order on WhatsApp.</p>
           </div>
-          <a href="/snacks/" class="btn btn--primary">Choose snacks and teas</a>
+          <a href="/snacks/" class="btn btn--primary">Choose snacks</a>
         </div>
       </section>
     )
@@ -121,8 +121,8 @@ const [lead, ...rest] = event.photos;
   .head__grid { display: grid; gap: 36px; margin-top: 40px; }
   .head__title { margin-top: 18px; color: var(--color-steam); }
   .head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
-  .head__note { color: rgba(240, 228, 224, 0.75); }
-  .head__facts { margin: 0; border-top: 1px solid rgba(196, 139, 95, 0.35); }
+  .head__note { color: rgba(248, 229, 198, 0.75); }
+  .head__facts { margin: 0; border-top: 1px solid rgba(193, 112, 52, 0.35); }
   .head__facts div { display: grid; grid-template-columns: 88px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line-dark); }
   .head__facts dt { font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; line-height: 2; color: var(--color-copper); }
   .head__facts dd { margin: 0; font: 400 1.25rem/1.35 var(--font-serif); color: var(--color-steam); }
@@ -153,9 +153,7 @@ const [lead, ...rest] = event.photos;
     .story__body { grid-column: 8 / span 5; margin-top: 0; padding-bottom: 8px; }
     .gallery { grid-column: 1 / -1; gap: var(--gap); margin-top: 72px; }
     .gallery--2 { grid-template-columns: 1fr 1fr; }
-    .gallery--3 { grid-template-columns: 5fr 4fr 3fr; align-items: start; }
-    .gallery--3 figure:nth-child(2) { margin-top: 72px; }
-    .gallery--3 figure:nth-child(3) { margin-top: 24px; }
+    .gallery--3 { grid-template-columns: repeat(3, 1fr); }
   }
   @media (min-width: 1200px) {
     .story__lead { grid-column: 1 / span 6; }

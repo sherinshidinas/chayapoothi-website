@@ -30,6 +30,17 @@ export interface Photo {
   focus?: string;
 }
 
+/**
+ * A snack or cup cut out of its photograph, on a transparent background. Shown
+ * on the round "plate" in the homepage menu and in the tea room, never in a box.
+ */
+export interface Cutout {
+  src: ImageMetadata;
+  alt: string;
+  /** Cut from a stock photograph (true, labelled on the site) or from our own (false). */
+  stock: boolean;
+}
+
 export interface PhotoCredit {
   photographer: string;
   library: 'Unsplash' | 'Pexels' | 'Pixabay';

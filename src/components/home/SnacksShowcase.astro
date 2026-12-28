@@ -1,75 +1,95 @@
 ---
 /**
  * Homepage menu: the snacks typeset like a printed menu card, with dotted
- * leaders running to each Add button. On desktop a framed photograph beside
- * the card follows the row under the pointer or keyboard focus. Each name
- * opens the snack's details.
+ * leaders running to each Add button. Beside the card sits a round plate: the
+ * snack under the pointer or keyboard focus appears on it as a cut-out (no box),
+ * floating slowly. A snack without a cut-out shows an empty plate marked
+ * "Photograph coming". On phones each row carries a small round version.
+ * Cut-outs come from home.menu.cutouts; each name opens the snack's details.
  */
+import { Image } from 'astro:assets';
 import { ArrowRight } from 'lucide-react';
 import Qty from '../order/Qty.astro';
-import MenuPhoto from '../menu/MenuPhoto.astro';
 import SnackDialog from '../menu/SnackDialog.astro';
 import { home } from '../../data/content';
 import { findItems } from '../../data/menu';
 
 const items = findItems(home.menu.items);
+const cut = home.menu.cutouts;
 const no = (i: number) => String(i + 1).padStart(2, '0');
+const first = items[0];
 ---
 
 <section id="snacks" class="menu section surface-ivory" aria-labelledby="menu-title">
   <div class="wrap">
     <header class="menu__head">
-      <p class="kicker">{home.menu.eyebrow}</p>
+      <p class="sec-bar">{home.menu.eyebrow}</p>
       <h2 id="menu-title" class="t-h1 menu__title" set:html={home.menu.title} data-split />
       <p class="t-lead t-soft menu__intro" data-reveal>{home.menu.intro}</p>
     </header>
 
     <div class="menu__body" data-menu-index>
-      <div class="menu__frame" aria-hidden="true">
-        <div class="menu__frame-photo" data-reveal-img>
+      <div class="plate" aria-hidden="true">
+        <div class="plate__dish">
           {
-            items.map((it, i) => (
-              <MenuPhoto
-                item={it}
-                class:list={['menu__frame-img', { 'is-active': i === 0 }]}
-                data-frame={it.id}
-                widths={[480, 720, 960]}
-                sizes="(min-width: 1200px) 34vw, 40vw"
-                noTag
-              />
-            ))
+            items.map((it, i) => {
+              const c = cut[it.id];
+              return (
+                <div class:list={['plate__item', { 'is-active': i === 0 }]} data-frame={it.id}>
+                  {c ? (
+                    <Image src={c.src} alt="" class="plate__cut" widths={[320, 480, 640, 900].filter((w) => w <= c.src.width)} sizes="(min-width: 1200px) 24vw, 32vw" quality={86} />
+                  ) : (
+                    <span class="plate__empty">
+                      <span class="plate__letter">{it.name.charAt(0)}</span>
+                      <span class="plate__soon">Photograph coming</span>
+                    </span>
+                  )}
+                </div>
+              );
+            })
           }
         </div>
-        <p class="menu__frame-cap">
+        <p class="plate__cap">
           <span class="t-num" data-frame-no>No. 01</span>
-          <span class="menu__frame-name" data-frame-name>{items[0]?.name}</span>
-          <span class="menu__frame-stock" data-frame-stock hidden={!items[0]?.photo?.stock}>Stock image</span>
+          <span class="plate__name" data-frame-name>{first?.name}</span>
+          <span class="plate__stock" data-frame-stock hidden={!cut[first?.id ?? '']?.stock}>Stock image</span>
         </p>
       </div>
 
-      <ol class="menu__list" data-reveal="stagger">
-        {
-          items.map((it, i) => (
-            <li class="menu__row" data-row={it.id} data-no={no(i)} data-stock={it.photo?.stock ? 'true' : undefined}>
-              <MenuPhoto item={it} class="menu__thumb" widths={[160, 240]} sizes="72px" noTag />
-              <span class="t-num menu__n" aria-hidden="true">{no(i)}</span>
-              <div class="menu__text">
-                <h3 class="menu__name">
-                  <button type="button" data-dialog-open={`detail-${it.id}`}>{it.name}</button>
-                  <span class="menu__leader" aria-hidden="true"></span>
-                </h3>
-                <p class="menu__desc">{it.description}</p>
-              </div>
-              <div class="menu__qty"><Qty id={it.id} /></div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
+      <div class="menu__card">
+        <ol class="menu__list" data-reveal="stagger">
+          {
+            items.map((it, i) => {
+              const c = cut[it.id];
+              return (
+                <li class="menu__row" data-row={it.id} data-no={no(i)} data-stock={c?.stock ? 'true' : undefined}>
+                  <span class="menu__dot" aria-hidden="true">
+                    {c ? (
+                      <Image src={c.src} alt="" widths={[160, 240]} sizes="72px" quality={80} />
+                    ) : (
+                      <span class="menu__dot-letter">{it.name.charAt(0)}</span>
+                    )}
+                  </span>
+                  <span class="t-num menu__n" aria-hidden="true">{no(i)}</span>
+                  <div class="menu__text">
+                    <h3 class="menu__name">
+                      <button type="button" data-dialog-open={`detail-${it.id}`}>{it.name}</button>
+                      <span class="menu__leader" aria-hidden="true"></span>
+                    </h3>
+                    <p class="menu__desc">{it.description}</p>
+                  </div>
+                  <div class="menu__qty"><Qty id={it.id} /></div>
+                </li>
+              );
+            })
+          }
+        </ol>
 
-    <div class="menu__foot">
-      <a href="/snacks/" class="btn btn--primary">See the full menu <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" /></a>
-      <p class="t-small t-soft">Some photographs here are stock images, for illustration until our own are ready.</p>
+        <div class="menu__foot">
+          <a href="/snacks/" class="btn btn--primary">See the full menu <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+          <p class="t-small t-soft">Snack pictures marked “Stock image” are cut from stock photographs, until our own are ready.</p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -77,22 +97,27 @@ const no = (i: number) => String(i + 1).padStart(2, '0');
 </section>
 
 <style>
-  .menu__head { display: grid; gap: 18px; }
+  .menu__head { display: grid; gap: 22px; }
   .menu__title { max-width: 11em; }
   .menu__intro { max-width: 28em; }
 
   .menu__body { margin-top: 48px; }
-  .menu__frame { display: none; }
+  .plate { display: none; }
 
+  /* Card */
   .menu__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
   .menu__row {
-    display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "thumb text" "thumb qty";
+    display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "dot text" "dot qty";
     column-gap: 16px; row-gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line);
   }
-  .menu__row :global(.menu__thumb) { grid-area: thumb; width: 72px; aspect-ratio: 4 / 5; }
-  .menu__row :global(.menu__thumb .photo-gap) { padding: 0; gap: 0; }
-  .menu__row :global(.menu__thumb .photo-gap__mark) { width: 60%; font-size: 1.25rem; }
-  .menu__row :global(.menu__thumb .photo-gap__text) { display: none; }
+  /* Small round plate on each row (phones and tablets). */
+  .menu__dot {
+    grid-area: dot; position: relative; width: 72px; aspect-ratio: 1; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--color-parchment); box-shadow: inset 0 0 0 1px var(--line-copper);
+  }
+  .menu__dot :global(img) { width: 80%; height: 80%; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(42, 16, 14, 0.25)); }
+  .menu__dot-letter { font: italic 400 1.75rem/1 var(--font-serif); color: var(--color-clay-ink); opacity: 0.7; }
   .menu__n { display: none; }
   .menu__text { grid-area: text; min-width: 0; }
   .menu__name { display: flex; align-items: baseline; gap: 12px; font-size: var(--fs-h4); line-height: 1.1; }
@@ -110,39 +135,58 @@ const no = (i: number) => String(i + 1).padStart(2, '0');
 
   @media (min-width: 768px) {
     .menu__head { grid-template-columns: 7fr 5fr; column-gap: var(--gap); align-items: end; }
-    .menu__head .kicker { grid-column: 1 / -1; }
+    .menu__head .sec-bar { grid-column: 1 / -1; margin-bottom: 18px; }
     .menu__intro { padding-bottom: 6px; }
     .menu__row {
-      grid-template-columns: 88px minmax(0, 1fr) auto; grid-template-areas: "thumb text qty";
+      grid-template-columns: 80px minmax(0, 1fr) auto; grid-template-areas: "dot text qty";
       align-items: center; column-gap: 24px;
     }
-    .menu__row :global(.menu__thumb) { width: 88px; }
+    .menu__dot { width: 80px; }
     .menu__foot { flex-direction: row; align-items: center; justify-content: space-between; }
   }
 
-  /* Desktop: framed photograph on the left, the card on the right. */
-  @media (min-width: 1200px) {
+  /* Desktop: the plate on the left, sticky while the card scrolls past. */
+  @media (min-width: 1024px) {
     .menu__body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); margin-top: 72px; }
-    .menu__frame { display: block; grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + 24px); align-self: start; }
-    .menu__frame-photo { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-board-deep); }
-    .menu__frame-photo :global(.menu__frame-img) {
-      position: absolute; inset: 0; opacity: 0; scale: 1.06;
-      transition: opacity 0.7s var(--ease-out), scale 1.2s var(--ease-out);
+    .plate {
+      display: flex; flex-direction: column; align-items: center;
+      grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + 32px); align-self: start;
     }
-    .menu__frame-photo :global(.menu__frame-img.is-active) { opacity: 1; scale: 1; }
-    .menu__frame-cap { display: flex; align-items: baseline; gap: 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-    .menu__frame-name { font: 400 1.375rem/1.1 var(--font-serif); }
-    .menu__frame-stock { margin-left: auto; font: 600 0.625rem/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-soft); }
+    /* A plate seen from above: parchment, a raised rim, a copper hairline and a dashed inner ring. */
+    .plate__dish {
+      position: relative; width: min(100%, 62svh, 520px); aspect-ratio: 1; border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, var(--color-parchment) 0 61%, rgba(42, 16, 14, 0.05) 62%, var(--color-parchment) 66%, var(--color-sand) 100%);
+      box-shadow: inset 0 0 0 1px var(--line-copper), 0 40px 70px -40px rgba(42, 16, 14, 0.35);
+    }
+    .plate__dish::before {
+      content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed rgba(193, 112, 52, 0.35); pointer-events: none;
+    }
+    .plate__item {
+      position: absolute; inset: 12%; display: flex; align-items: center; justify-content: center;
+      opacity: 0; scale: 0.86; rotate: -8deg;
+      transition: opacity 0.5s var(--ease-out), scale 0.8s var(--ease-out), rotate 0.8s var(--ease-out);
+    }
+    .plate__item.is-active { opacity: 1; scale: 1; rotate: 0deg; }
+    .plate__item :global(.plate__cut) {
+      width: 100%; height: 100%; object-fit: contain;
+      filter: drop-shadow(0 26px 22px rgba(42, 16, 14, 0.32)) drop-shadow(0 4px 6px rgba(42, 16, 14, 0.2));
+    }
+    .plate__empty { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--color-clay-ink); }
+    .plate__letter { font: italic 400 clamp(4rem, 3rem + 3vw, 6.5rem)/1 var(--font-serif); opacity: 0.55; }
+    .plate__soon { font: 600 0.625rem/1.3 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-ink-soft); }
+    .plate__cap { display: flex; align-items: baseline; justify-content: center; gap: 14px; margin-top: 28px; min-height: 2rem; }
+    .plate__name { font: 400 1.625rem/1.1 var(--font-serif); }
+    .plate__stock { font: 600 0.625rem/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ink-soft); }
 
-    .menu__list { grid-column: 7 / span 6; }
+    .menu__card { grid-column: 7 / span 6; }
     .menu__row {
       grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "n text qty";
       align-items: start; padding: 22px 0;
-      transition: background-color 0.4s ease;
     }
-    .menu__row :global(.menu__thumb) { display: none; }
+    .menu__dot { display: none; }
     .menu__n { display: block; grid-area: n; padding-top: 8px; }
-    .menu__name { font-size: 1.875rem; }
+    .menu__name { font-size: 1.75rem; }
     .menu__name button { transition: color 0.3s ease, transform 0.5s var(--ease-out); }
     .menu__row.is-active .menu__name button { font-style: italic; color: var(--color-clay-ink); transform: translateX(4px); }
     .menu__leader {
@@ -150,14 +194,22 @@ const no = (i: number) => String(i + 1).padStart(2, '0');
       border-bottom: 2px dotted var(--line-strong);
     }
     .menu__qty { padding-top: 2px; }
+    .menu__foot { flex-direction: column; align-items: flex-start; }
   }
+  @media (min-width: 1200px) {
+    .menu__name { font-size: 1.875rem; }
+  }
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .plate__item.is-active :global(.plate__cut) { animation: plate-float 6.5s ease-in-out infinite; }
+  }
+  @keyframes plate-float { 50% { translate: 0 -12px; rotate: 2deg; } }
 </style>
 
 <script>
   import { wireDialogs } from '../../scripts/dialogs';
   wireDialogs();
 
-  // The framed photo follows the row under the pointer or keyboard focus.
+  // The plate shows the snack under the pointer or keyboard focus.
   const index = document.querySelector<HTMLElement>('[data-menu-index]');
   if (index) {
     const frames = index.querySelectorAll<HTMLElement>('[data-frame]');

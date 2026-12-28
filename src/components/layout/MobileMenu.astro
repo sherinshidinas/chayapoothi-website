@@ -78,11 +78,11 @@ const links = [{ href: '/', label: 'Home' }, ...nav];
     margin: 0; padding: 0; border: 0;
   }
   .mobile-menu::backdrop { background: transparent; }
-  /* Opens like an arch lifting: the curtain rises from the bottom edge. */
-  .mobile-menu[open] { animation: menu-in 0.6s var(--ease-out); }
+  /* Opens like a shutter: the panel draws down from the top edge. */
+  .mobile-menu[open] { animation: menu-in 0.55s var(--ease-out); }
   .mobile-menu.is-closing { animation: menu-out 0.38s var(--ease-in-out) forwards; }
-  @keyframes menu-in { from { clip-path: inset(100% 0 0 0 round 50% 50% 0 0); } to { clip-path: inset(0 0 0 0 round 0); } }
-  @keyframes menu-out { to { clip-path: inset(100% 0 0 0 round 50% 50% 0 0); } }
+  @keyframes menu-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes menu-out { to { clip-path: inset(0 0 100% 0); } }
 
   .mobile-menu__inner {
     min-height: 100%; box-sizing: border-box; padding: 10px var(--pad) calc(24px + env(safe-area-inset-bottom));
@@ -108,7 +108,7 @@ const links = [{ href: '/', label: 'Home' }, ...nav];
   .mobile-menu__bottom { margin-top: auto; padding-top: 32px; display: flex; flex-direction: column; gap: 10px; }
   .mobile-menu__tag {
     margin-bottom: 14px; padding-top: 18px; border-top: 1px solid var(--line-copper);
-    font: 400 1.25rem/1.2 var(--font-serif); color: rgba(240, 228, 224, 0.8);
+    font: 400 1.25rem/1.2 var(--font-serif); color: rgba(248, 229, 198, 0.8);
   }
   .mobile-menu__tag em { color: var(--color-milktea); }
   .mobile-menu__social { display: flex; justify-content: space-between; margin-top: 6px; }

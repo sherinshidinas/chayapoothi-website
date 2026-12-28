@@ -1,12 +1,22 @@
-import type { Pending, Photo } from './types';
+import type { Cutout, Pending, Photo } from './types';
 
 import teamPhoto from '../assets/stall/team.webp';
 import teamServing from '../assets/stall/team-serving.webp';
 import stallEvening from '../assets/stall/stall-evening.webp';
 import stallDay from '../assets/stall/stall-day.webp';
-// Temporary stock photographs (free Pexels licence), labelled "Stock image" on the site.
-import teaTimeSpread from '../assets/stock/tea-time-spread.webp';
-import chaiPour from '../assets/stock/chai-pour.webp';
+import stallNight from '../assets/stall/stall-night.webp';
+// Cut-out snacks and cups for the menu plate and the tea room (sources: src/assets/cutouts/README.md).
+import cutSamosa from '../assets/cutouts/samosa.webp';
+import cutRoll from '../assets/cutouts/chicken-roll.webp';
+import cutCutlet from '../assets/cutouts/cutlet.webp';
+import cutKallumakkaya from '../assets/cutouts/kallumakkaya.webp';
+import cutMilkTea from '../assets/cutouts/milk-tea.webp';
+import cutMunthiri from '../assets/cutouts/munthiri-kattan.webp';
+import cutKappi from '../assets/cutouts/kattan-kappi.webp';
+import cutPathil from '../assets/cutouts/irachi-pathil.webp';
+import cutUnnakkaya from '../assets/cutouts/unnakkaya.webp';
+import cutAda from '../assets/cutouts/chicken-ada.webp';
+import cutUnda from '../assets/cutouts/chemmeen-unda.webp';
 // Stock photographs of the two places (not of us): Kochi's fishing nets, Wayanad's hills.
 import kochiPhoto from '../assets/places/kochi.webp';
 import wayanadPhoto from '../assets/places/wayanad.webp';
@@ -35,20 +45,7 @@ export const photos = {
   teamServing: { src: teamServing, alt: 'Two of the team serving at the counter' },
   stallEvening: { src: stallEvening, alt: 'A customer at the Chayapoothi stall in the evening' },
   stallDay: { src: stallDay, alt: 'The Chayapoothi stall during the day' },
-  // Stock: mood pictures only, never presented as our food or our stall.
-  teaTimeSpread: {
-    src: teaTimeSpread,
-    alt: 'A steel plate of Kerala tea-time snacks with glasses of black tea',
-    stock: true,
-    credit: { photographer: 'saveurssecretes', library: 'Pexels', url: 'https://www.pexels.com/photo/cooked-food-on-stainless-bowl-13220344/' },
-  },
-  /** The arched photograph in the homepage hero. */
-  heroTea: {
-    src: chaiPour,
-    alt: 'Tea being poured from one cup to another over a stove',
-    stock: true,
-    credit: { photographer: 'preyansh-patel', library: 'Pexels', url: 'https://www.pexels.com/photo/street-vendor-preparing-traditional-chai-tea-37867755/' },
-  },
+  stallNight: { src: stallNight, alt: 'People gathered around the stall at night' },
   kochi: {
     src: kochiPhoto,
     alt: 'Chinese fishing nets in silhouette against the evening sun, Kochi',
@@ -70,39 +67,62 @@ export const home = {
     /** The tagline, one entry per line; <em> sets a word in italic. */
     titleLines: ['Every bite tells', 'a <em>Malabar</em> story'],
     text: 'Malabar snacks and hot teas. Pre-order them on WhatsApp, or find our stall at flea markets, exhibitions and food festivals around Kochi.',
-    /** Key in `photos` for the arched photograph. */
-    image: 'heroTea' as const,
-    /** Menu id of the smaller photograph laid over it (our own photo). */
-    inset: 'kallumakkaya',
-    insetLabel: 'In the pan',
-    /** Text around the small seal. */
-    seal: 'Kochi · Wayanad · Malabar snacks & tea · ',
   },
-  inThePan: 'kallumakkaya',
   menu: {
     eyebrow: 'From the Malabar kitchen',
     title: 'Eleven snacks, <em>one tea-time table</em>',
     intro: 'Choose what you like and add it to your order. We confirm everything with you on WhatsApp.',
     /** Snacks in the homepage menu index, in order. Missing ids are skipped. */
     items: ['kallumakkaya', 'pathil', 'unnakkaya', 'kalmas', 'roll', 'cutlet', 'samosa', 'pola', 'ada', 'unda', 'mutta'],
+    /**
+     * Cut-outs for the round plate beside the menu, by menu id. A snack without
+     * one shows an empty plate marked "Photograph coming". Only kallumakkaya and
+     * irachi pathil are cut from our own photographs.
+     */
+    cutouts: {
+      kallumakkaya: { src: cutKallumakkaya, alt: 'Kallumakkaya, a piece from our pan', stock: false },
+      pathil: { src: cutPathil, alt: 'A slice of Irachi Pathil', stock: false },
+      unnakkaya: { src: cutUnnakkaya, alt: 'An unnakkaya', stock: false },
+      roll: { src: cutRoll, alt: 'A chicken roll', stock: false },
+      cutlet: { src: cutCutlet, alt: 'A cutlet', stock: false },
+      samosa: { src: cutSamosa, alt: 'A samosa', stock: true },
+      ada: { src: cutAda, alt: 'A chicken ada', stock: false },
+      unda: { src: cutUnda, alt: 'A chemmeen unda with a curry leaf', stock: false },
+    } as Record<string, Cutout>,
   },
   teas: {
-    eyebrow: 'The tea room',
-    title: 'Three cups, <em>one signature</em>',
-    intro: 'A creamy milk tea, a Wayanadan black coffee, and the cup people ask for by name: Munthiri Kattan, our grape tea.',
-    signatureLabel: 'Our signature',
+    /**
+     * Drinks are poured at the stall and are not part of the pre-order. The only
+     * way to order them ahead is a bulk order together with snacks (see `bulk`).
+     */
+    eyebrow: 'Hot drinks',
+    title: 'Fresh cups, <em>only at the stall</em>',
+    intro: 'We brew our drinks fresh at the stall, to go with the snacks. They are not part of the pre-order.',
+    signatureLabel: 'Signature',
     /** The signature first, then the other two. */
     order: ['munthiri', 'milk', 'kappi'],
     signature: 'munthiri',
+    /** Cut-out cups for the tea room, by menu id. All three are cut from stock photographs. */
+    cutouts: {
+      munthiri: { src: cutMunthiri, alt: 'A glass of Munthiri Kattan', stock: true },
+      milk: { src: cutMilkTea, alt: 'A glass of milk tea', stock: true },
+      kappi: { src: cutKappi, alt: 'A glass of Wayanadan Kattan Kappi', stock: true },
+    } as Record<string, Cutout>,
+    cutoutsNote: 'Cup pictures are cut from stock photographs.',
+    bulk: {
+      text: 'Want tea for a gathering? We take bulk orders of tea together with snacks.',
+      label: 'Ask about a bulk order',
+      message: 'Hello Chayapoothi, I would like to ask about a bulk order of tea and snacks.',
+    },
   },
   /** Items in the quick-add list on the pre-order slip. */
-  orderPreview: ['unnakkaya', 'pathil', 'munthiri'],
+  orderPreview: ['unnakkaya', 'pathil', 'kallumakkaya'],
   order: {
     eyebrow: 'Pre-order',
     title: 'Order ahead, <em>on WhatsApp</em>',
-    intro: 'Choose your snacks and teas here, then send the order to us on WhatsApp. No account, no app.',
+    intro: 'Choose your snacks here, then send the order to us on WhatsApp. No account, no app.',
     steps: [
-      { title: 'Choose', text: 'Add snacks and teas from the menu, or ask for something that isn’t on it.' },
+      { title: 'Choose', text: 'Add snacks from the menu, or ask for something that isn’t on it.' },
       {
         title: 'Tell us when',
         text: 'Pick a date and time and add your name and phone number. If an event has stall collection, you can pick your order up there.',
@@ -150,12 +170,29 @@ export const orderCopy = {
   confirmNote: 'Your order is confirmed only after we reply to you on WhatsApp.',
   sendNote: 'WhatsApp opens with this message ready. You press send there.',
   noEventNote: 'Follow us to see new dates when we have them.',
+  /** Under the order plate, before the names of snacks whose pictures are stock. */
+  plateStockLabel: 'Cut from stock photographs',
+  /**
+   * The empty order page: an empty plate. Hovering one of the starter snacks
+   * previews it on the plate; Add puts it in the order and the form appears.
+   */
+  empty: {
+    label: 'Your order',
+    titleLead: 'Your plate is',
+    titleEm: 'empty',
+    text: 'Nothing on it yet. Start with one of these, or look through the whole menu.',
+    startWith: 'Start with',
+    plateNote: 'Room for a few snacks',
+    all: 'See all the snacks',
+    /** Snacks offered on the empty page, by menu id (snacks only). */
+    starters: ['kallumakkaya', 'pathil', 'unnakkaya'],
+  },
 };
 
 export const snacksPage = {
   eyebrow: 'The menu',
   title: 'Snacks and <em>tea</em>',
-  intro: 'Eleven Malabar snacks and three hot drinks. Choose what you like and send us your order on WhatsApp.',
+  intro: 'Eleven Malabar snacks to choose from and pre-order on WhatsApp. Our hot drinks are poured fresh at the stall.',
   featured: 'kallumakkaya',
   featuredLabel: 'In the pan',
   /**
@@ -166,9 +203,7 @@ export const snacksPage = {
   snacksTitle: 'The <em>snacks</em>',
   requestTitle: 'Something not on our menu?',
   requestText: 'Ask for it here. We’ll tell you on WhatsApp if we can make it.',
-  drinksTitle: 'The <em>hot drinks</em>',
-  drinksIntro: 'Brewed to go with the snacks. Munthiri Kattan, our grape tea, is the one people ask about.',
-  stockNote: 'Photographs marked “Stock image” are for illustration only. Our own are coming soon.',
+  stockNote: 'Snack pictures marked “Stock image” are cut from stock photographs, for illustration until our own are ready.',
 };
 
 export const eventsPage = {

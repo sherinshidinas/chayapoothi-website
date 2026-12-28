@@ -3,11 +3,27 @@ import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OrderFlow from '../components/order/OrderFlow';
 import { business } from '../data/business';
-import { orderCopy, photos } from '../data/content';
+import { orderCopy, home } from '../data/content';
+import { findItems, isOrderable, snacks } from '../data/menu';
 import { stallOptions } from '../lib/events';
 
-const emptyPhoto = photos.teaTimeSpread;
-const empty = await getImage({ src: emptyPhoto.src, width: 900, format: 'webp', quality: 80 });
+// Every snack's cut-out as a plain image URL, for the plate that fills up with the order.
+const cuts = Object.fromEntries(
+  await Promise.all(
+    snacks
+      .filter((m) => home.menu.cutouts[m.id])
+      .map(async (m) => {
+        const c = home.menu.cutouts[m.id]!;
+        const width = Math.min(560, c.src.width);
+        const img = await getImage({ src: c.src, width, format: 'webp', quality: 84 });
+        return [m.id, { src: img.src, width, height: Math.round((width * c.src.height) / c.src.width), stock: c.stock }] as const;
+      }),
+  ),
+);
+// Starter snacks offered on the empty plate.
+const starters = findItems(orderCopy.empty.starters)
+  .filter(isOrderable)
+  .map(({ id, name, available }) => ({ id, name, available }));
 
 const notice = business.orderNoticeDays;
 const noticeText =
@@ -31,7 +47,9 @@ const noticeText =
       whatsappDisplay={business.whatsapp.display}
       confirmNote={orderCopy.confirmNote}
       sendNote={orderCopy.sendNote}
-      emptyImage={{ src: empty.src, width: 900, height: Math.round((900 * emptyPhoto.src.height) / emptyPhoto.src.width), alt: emptyPhoto.alt, stock: true }}
+      empty={{ ...orderCopy.empty, starters }}
+      cuts={cuts}
+      plateStockLabel={orderCopy.plateStockLabel}
     />
   </div>
 </BaseLayout>

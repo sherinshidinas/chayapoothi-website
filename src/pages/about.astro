@@ -52,7 +52,7 @@ const stops = [
   </section>
 
   <!-- The route: Wayanad to Kochi -->
-  <section class="route surface-night arch-top" aria-labelledby="route-title" data-arch-rise>
+  <section class="route surface-night" aria-labelledby="route-title">
     <div class="wrap">
       <header class="route__head">
         <p class="kicker">Two places</p>
@@ -65,7 +65,7 @@ const stops = [
         {
           stops.map((s, i) => (
             <li class:list={['stop', `stop--${i + 1}`]}>
-              <figure class:list={['stop__photo', { arch: i === 0 }]} data-reveal-img>
+              <figure class="stop__photo" data-reveal-img>
                 <Image src={s.photo.src} alt={s.photo.alt} widths={[400, 700, 1000, 1400]} sizes="(min-width: 1200px) 34vw, (min-width: 768px) 44vw, 90vw" />
                 <span class="stock-tag">Stock image</span>
               </figure>
@@ -79,9 +79,6 @@ const stops = [
           ))
         }
       </ol>
-      <svg class="route__line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d="M30 18 C 30 55, 70 45, 70 82" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6" vector-effect="non-scaling-stroke" />
-      </svg>
     </div>
   </section>
 
@@ -140,23 +137,16 @@ const stops = [
   .team__cap .t-num { font-size: 1.125rem; color: var(--color-clay-ink); }
 
   /* Route */
-  .route { position: relative; padding: calc(var(--section) + 24px) 0 var(--section); margin-top: -2px; }
-  .route .wrap { position: relative; }
-  .route__head { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .route { position: relative; padding: var(--section) 0; }
   .route__title { margin-top: 18px; max-width: 12em; color: var(--color-steam); }
-  .route__line { display: none; }
-  .stops { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 64px; position: relative; z-index: 1; }
+  .stops { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 56px; }
   .stop__photo { position: relative; margin: 0; overflow: hidden; aspect-ratio: 4 / 5; background: var(--color-board-deep); }
   .stop__photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .stop--1 .stop__photo { width: 82%; }
-  .stop--2 .stop__photo { width: 82%; margin-left: auto; aspect-ratio: 5 / 4; }
-  .stop__text { margin-top: 22px; }
-  .stop--2 .stop__text { text-align: right; }
+  .stop__text { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(248, 229, 198, 0.22); }
   .stop__role { color: var(--color-copper); }
   .stop__name { margin-top: 8px; font-size: var(--fs-display); line-height: 0.95; font-style: italic; color: var(--color-steam); }
   .stop__coords { margin-top: 10px; font: italic 400 1rem/1.3 var(--font-serif); color: var(--color-milktea); }
-  .stop__desc { margin-top: 12px; max-width: 24em; color: rgba(240, 228, 224, 0.78); }
-  .stop--2 .stop__desc { margin-left: auto; }
+  .stop__desc { margin-top: 12px; max-width: 24em; color: rgba(248, 229, 198, 0.78); }
 
   /* Story */
   .story__grid { display: grid; gap: 28px; }
@@ -185,11 +175,8 @@ const stops = [
     .team__photo :global(img) { aspect-ratio: 16 / 11; object-position: 50% 20%; }
     .team__cap { grid-column: 10 / span 3; align-self: end; flex-direction: column; border-top: 0; padding-top: 0; margin-top: 0; }
 
-    .stops { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--gap); margin-top: 80px; }
-    .stop--1 { grid-column: 1 / span 5; }
-    .stop--2 { grid-column: 7 / span 6; margin-top: 240px; }
-    .stop--1 .stop__photo, .stop--2 .stop__photo { width: 100%; }
-    .route__line { display: block; position: absolute; left: 8%; top: 200px; width: 84%; height: calc(100% - 320px); color: var(--color-copper); opacity: 0.6; }
+    .stops { grid-template-columns: 1fr 1fr; gap: var(--gap); margin-top: 72px; }
+    .stop__photo { aspect-ratio: 4 / 3; }
 
     .story__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
     .story__grid > div:first-child { grid-column: 1 / span 5; }
@@ -203,7 +190,5 @@ const stops = [
   @media (min-width: 1200px) {
     .team__photo { grid-column: 1 / span 8; }
     .team__cap { grid-column: 10 / span 3; }
-    .stop--1 { grid-column: 2 / span 4; }
-    .stop--2 { grid-column: 7 / span 5; margin-top: 280px; }
   }
 </style>

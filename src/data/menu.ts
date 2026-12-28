@@ -2,19 +2,21 @@ import type { MenuItem } from './types';
 
 // Chayapoothi's own photographs.
 import kallumakkayaPan from '../assets/menu/kallumakkaya-pan.webp';
-import irachiPathil from '../assets/menu/irachi-pathil.webp';
-// Our own tray photos of these snacks are kept in src/assets/menu/ (unnakkaya,
-// chicken-roll, kalmas, cutlet) for when they are re-shot at higher quality.
+// Single pieces on white, one per snack (src/assets/menu/single/). The site shows
+// them as cut-outs on a plate (src/assets/cutouts/, home.menu.cutouts).
+import pathilOne from '../assets/menu/single/irachi-pathil.webp';
+import unnakkayaOne from '../assets/menu/single/unnakkaya.webp';
+import rollOne from '../assets/menu/single/chicken-roll.webp';
+import cutletOne from '../assets/menu/single/cutlet.webp';
+import adaOne from '../assets/menu/single/chicken-ada.webp';
+import undaOne from '../assets/menu/single/chemmeen-unda.webp';
+// Our earlier tray photos are kept in src/assets/menu/ (irachi-pathil, unnakkaya,
+// chicken-roll, kalmas, cutlet); kalmas has no single-piece photograph yet.
 
 // Temporary stock photographs (free Pexels licence), always labelled "Stock image".
 // All share one warm, low-key grade (see src/assets/stock/README.md) so they sit together.
 // Replace each with Chayapoothi's own photo, then remove `stock` and `credit`.
-import unnakkayaStock from '../assets/stock/unnakkaya.webp';
-import rollStock from '../assets/stock/chicken-roll.webp';
-import cutletStock from '../assets/stock/cutlet.webp';
-import adaStock from '../assets/stock/chicken-ada.webp';
 import samosaStock from '../assets/stock/samosa.webp';
-import undaStock from '../assets/stock/chemmeen-unda.webp';
 import munthiriStock from '../assets/stock/munthiri-kattan.webp';
 import kappiStock from '../assets/stock/kattan-kappi.webp';
 import milkTeaStock from '../assets/stock/milk-tea.webp';
@@ -45,7 +47,7 @@ export const menu: MenuItem[] = [
     name: 'Irachi Pathil',
     kind: 'snack',
     description: 'A traditional Malabar savoury with a flavourful meat filling.',
-    photo: { src: irachiPathil, alt: 'Irachi Pathil in a round pan' },
+    photo: { src: pathilOne, alt: 'A slice of Irachi Pathil showing its layers of meat filling' },
     available: true,
     allergens: null,
     status: 'temporary',
@@ -55,12 +57,7 @@ export const menu: MenuItem[] = [
     name: 'Unnakkaya',
     kind: 'snack',
     description: 'A traditional Malabar banana delicacy with a delightful filling.',
-    photo: {
-      src: unnakkayaStock,
-      alt: 'Unnakkaya on a banana leaf, with two glasses of black tea',
-      stock: true,
-      credit: pexels('saveurssecretes', 'https://www.pexels.com/photo/food-on-plate-with-banana-leaf-7394818/'),
-    },
+    photo: { src: unnakkayaOne, alt: 'A single golden-brown unnakkaya' },
     available: true,
     allergens: null,
     status: 'temporary',
@@ -70,12 +67,7 @@ export const menu: MenuItem[] = [
     name: 'Chicken Roll',
     kind: 'snack',
     description: 'A crispy golden roll with a delicious chicken filling.',
-    photo: {
-      src: rollStock,
-      alt: 'Crumbed fried rolls on a clay plate, one cut open to show the filling',
-      stock: true,
-      credit: pexels('tuti-isnawati', 'https://www.pexels.com/photo/crispy-fried-spring-rolls-on-wooden-plate-41551901/'),
-    },
+    photo: { src: rollOne, alt: 'A single crumbed chicken roll' },
     available: true,
     allergens: null,
     status: 'temporary',
@@ -96,12 +88,7 @@ export const menu: MenuItem[] = [
     name: 'Cutlet',
     kind: 'snack',
     description: 'A golden, crispy snack with a delicious savoury filling.',
-    photo: {
-      src: cutletStock,
-      alt: 'Round crumbed cutlets on a dark plate with green chilli and onion',
-      stock: true,
-      credit: pexels('Saveurs Secretes', 'https://www.pexels.com/photo/9557673/'),
-    },
+    photo: { src: cutletOne, alt: 'A single round crumbed cutlet' },
     available: true,
     allergens: null,
     status: 'temporary',
@@ -136,12 +123,7 @@ export const menu: MenuItem[] = [
     name: 'Chicken Ada Porichath',
     kind: 'snack',
     description: 'A crispy fried Malabar-style ada with a delicious chicken filling.',
-    photo: {
-      src: adaStock,
-      alt: 'Crimped half-moon fried pastries piled on a dark plate',
-      stock: true,
-      credit: pexels('Saveurs Secretes', 'https://www.pexels.com/photo/curry-puff-on-ceramic-plate-7751646/'),
-    },
+    photo: { src: adaOne, alt: 'Chicken ada porichath: half-moon fried pastries with twisted edges' },
     available: true,
     allergens: null,
     status: 'temporary',
@@ -151,12 +133,7 @@ export const menu: MenuItem[] = [
     name: 'Chemmeen Unda',
     kind: 'snack',
     description: 'A flavourful seafood snack made with prawns.',
-    photo: {
-      src: undaStock,
-      alt: 'Crumbed fried prawn balls with the prawn tails showing',
-      stock: true,
-      credit: pexels('shameel-mukkath', 'https://www.pexels.com/photo/a-plate-with-some-fried-fish-and-vegetables-17598325/'),
-    },
+    photo: { src: undaOne, alt: 'A single chemmeen unda topped with a fried curry leaf' },
     available: true,
     allergens: null,
     status: 'temporary',
@@ -234,6 +211,15 @@ export function findItems(ids: readonly string[]): MenuItem[] {
   return ids.map((id) => byId.get(id)).filter((m): m is MenuItem => m !== undefined);
 }
 
-/** Plain list the browser needs for the order (no images): id, name, available. */
-export const menuIndex = menu.map(({ id, name, available }) => ({ id, name, available }));
+/**
+ * Only snacks can be pre-ordered. Drinks are poured at the stall (bulk orders of
+ * tea with snacks are asked about on WhatsApp instead), so they never enter the cart.
+ */
+export const isOrderable = (m: Pick<MenuItem, 'kind'>) => m.kind === 'snack';
+
+/**
+ * Plain list the browser needs for the order (no images): id, name, available.
+ * Snacks only, so a drink saved in an older cart simply drops out.
+ */
+export const menuIndex = menu.filter(isOrderable).map(({ id, name, available }) => ({ id, name, available }));
 export type MenuIndexEntry = (typeof menuIndex)[number];
