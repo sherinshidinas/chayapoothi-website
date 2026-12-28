@@ -23,7 +23,7 @@ interface Props {
 
 const {
   title,
-  description = `${business.name}: Malabar snacks and tea, based in Kochi with roots in Wayanad. Pre-order on WhatsApp or invite us to your event.`,
+  description = `${business.name}: Malabar snacks and tea in ${business.basedIn}. Pre-order on WhatsApp or invite us to your event.`,
   current,
   home = false,
   orderBar = true,
@@ -32,6 +32,12 @@ const {
 } = Astro.props;
 
 const fullTitle = title ? `${title} | ${business.name}` : `${business.name} | ${business.tagline}`;
+
+// Link previews (WhatsApp, Instagram, Facebook) only read full addresses, so the
+// canonical link and the preview image need `site` in astro.config.mjs. Until the
+// domain is set they fall back to a relative path, and the launch check reports it.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const shareImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-image.jpg';
 ---
 
 <!doctype html>
@@ -42,10 +48,23 @@ const fullTitle = title ? `${title} | ${business.name}` : `${business.name} | ${
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={headerTone === 'dark' ? '#1C0507' : '#F9F2E7'} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={business.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Chayapoothi logo and the line ‘Every bite tells a Malabar story’, beside a plate of three Malabar snacks" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body class={`bg-${bg}`}>
     <a href="#main" class="skip-link">Skip to content</a>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import QtyControl from './QtyControl';
-import SnackPlate, { type PlateCut } from './SnackPlate';
+import SnackPlate, { CUT_SIZES, type PlateCut } from './SnackPlate';
 import Picker from '../ui/Picker';
 import {
   cartLines,
@@ -95,7 +95,7 @@ function EmptyPlate({ empty, cuts }: { empty: EmptyCopy; cuts: Record<string, Pl
                 >
                   <span className="starter__dish">
                     {cut ? (
-                      <img src={cut.src} width={cut.width} height={cut.height} alt="" loading="lazy" />
+                      <img src={cut.src} srcSet={cut.srcSet} sizes={CUT_SIZES} width={cut.width} height={cut.height} alt="" loading="lazy" />
                     ) : (
                       <span className="starter__letter" aria-hidden="true">{s.name.charAt(0)}</span>
                     )}
@@ -455,7 +455,8 @@ export default function OrderFlow(props: OrderFlowProps) {
               <textarea id="o-note" rows={2} maxLength={400} value={details.note} onChange={(e) => setDetail('note', e.target.value)} />
             </div>
             <p className="flow__privacy">
-              Your details stay on this device until you close the tab. They are only sent when you press send in WhatsApp.
+              Your details stay on this device until you close the tab. They are only sent when you press send in WhatsApp.{' '}
+              <a href="/privacy/">How we handle your details</a>
             </p>
           </section>
         </div>

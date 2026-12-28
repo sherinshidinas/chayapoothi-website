@@ -22,7 +22,7 @@ const year = new Date().getFullYear();
     <div class="site-footer__grid">
       <div class="site-footer__brand">
         <a href="/" aria-label="Chayapoothi home" class="site-footer__logo"><Logo class="site-footer__mark" /></a>
-        <p class="t-small t-soft">{footer.roots}</p>
+        <p class="t-small t-soft">{footer.place}</p>
       </div>
 
       <nav aria-label="Footer" class="site-footer__col">
@@ -53,6 +53,7 @@ const year = new Date().getFullYear();
     <div class="site-footer__base t-small">
       <p>© {year} {business.name} · {business.tagline}</p>
       <p>{footer.photoNote}</p>
+      <a href="/privacy/" class="site-footer__link">{footer.privacy}</a>
       <a href="#main" class="site-footer__top">Back to top <ArrowUp size={14} strokeWidth={1.75} aria-hidden="true" /></a>
     </div>
   </div>
@@ -83,6 +84,8 @@ const year = new Date().getFullYear();
     display: flex; flex-direction: column; gap: 6px;
     padding-top: 24px; border-top: 1px solid var(--line-dark); color: rgba(248, 229, 198, 0.58);
   }
+  .site-footer__link { display: inline-flex; align-items: center; min-height: 40px; width: fit-content; color: rgba(248, 229, 198, 0.8); }
+  .site-footer__link:hover { color: var(--color-milktea); }
   .site-footer__top { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: rgba(248, 229, 198, 0.8); text-decoration: none; }
   .site-footer__top:hover { color: var(--color-milktea); }
 

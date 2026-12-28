@@ -1,0 +1,66 @@
+---
+/**
+ * Privacy: a plain-language note on what the website does with what people type.
+ * The wording lives in data/content.ts (privacyPage).
+ */
+import { ArrowUpRight } from 'lucide-react';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { business } from '../data/business';
+import { privacyPage } from '../data/content';
+---
+
+<BaseLayout title="Privacy" description={privacyPage.intro}>
+  <section class="mast surface-ivory" aria-labelledby="page-title">
+    <div class="wrap mast__grid">
+      <div class="mast__title">
+        <p class="kicker">{privacyPage.eyebrow}</p>
+        <h1 id="page-title" class="t-display" set:html={privacyPage.title} />
+      </div>
+      <p class="t-lead t-soft mast__lead">{privacyPage.intro}</p>
+    </div>
+  </section>
+
+  <section class="notes section surface-parchment" aria-label="How your details are handled">
+    <div class="wrap">
+      <ol class="notes__list">
+        {
+          privacyPage.sections.map((s, i) => (
+            <li class="note">
+              <span class="t-num note__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h2 class="t-h3 note__title">{s.title}</h2>
+              <p class="note__text">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <p class="notes__ask">
+        {privacyPage.questions}
+        <a href={`https://wa.me/${business.whatsapp.number}`} rel="noopener" target="_blank" class="text-link">
+          {business.whatsapp.display} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+        </a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .mast { padding: 32px 0 56px; }
+  .mast__grid { display: grid; gap: 20px; }
+  .mast__title h1 { margin-top: 18px; max-width: 11em; }
+  .mast__lead { max-width: 26em; }
+
+  .notes__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+  .note { display: grid; gap: 8px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .note__n { font-size: 1.125rem; }
+  .note__text { max-width: 36em; color: var(--color-ink-soft); }
+  .notes__ask { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 36px; }
+
+  @media (min-width: 768px) {
+    .mast { padding: 56px 0 72px; }
+    .mast__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
+    .mast__title { grid-column: 1 / span 7; }
+    .mast__lead { grid-column: 8 / span 5; padding-bottom: 8px; }
+    .note { grid-template-columns: 4rem minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap); align-items: baseline; padding: 32px 0; }
+  }
+</style>

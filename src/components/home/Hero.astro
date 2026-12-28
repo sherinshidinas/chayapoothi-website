@@ -2,7 +2,7 @@
 /**
  * Homepage hero, on the night surface: the name and nothing else.
  * Everything sits on the centre line — the kicker between two copper rules, the
- * Malayalam logo set large like the stall's nameboard, the places, the tagline
+ * Malayalam logo set large like the stall's nameboard, the tagline
  * rising line by line, a short line of text and the two main actions.
  * The entrance is CSS only, so it never waits for a script.
  */
@@ -20,7 +20,6 @@ const facts = [`${snacks.length} Malabar snacks`, 'Pre-order on WhatsApp', 'Hot 
     <div class="hero__sign" data-in="2">
       <Logo variant="full" class="hero__logo" data-hero-logo />
     </div>
-    <p class="hero__places" data-in="3">{home.hero.places}</p>
     <h1 id="hero-title" class="hero__title">
       {home.hero.titleLines.map((line, i) => (
         <span class="hero__line"><span style={`--d:${0.55 + i * 0.1}s`} set:html={line} /></span>
@@ -59,10 +58,6 @@ const facts = [`${snacks.length} Malabar snacks`, 'Pre-order on WhatsApp', 'Hot 
 
   .hero__sign { margin-top: 30px; }
   .hero__logo { display: block; width: clamp(240px, 22vw + 150px, 460px); height: auto; aspect-ratio: 1822 / 860; color: var(--color-steam); }
-  .hero__places {
-    margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line-copper);
-    font: 600 0.6875rem/1.3 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: rgba(248, 229, 198, 0.68);
-  }
   .hero__title { margin-top: 40px; font-size: var(--fs-h1); line-height: 0.98; letter-spacing: -0.015em; }
   .hero__line { display: block; overflow: clip; padding-bottom: 0.1em; margin-bottom: -0.1em; }
   .hero__line > span { display: block; }

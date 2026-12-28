@@ -17,9 +17,6 @@ import cutPathil from '../assets/cutouts/irachi-pathil.webp';
 import cutUnnakkaya from '../assets/cutouts/unnakkaya.webp';
 import cutAda from '../assets/cutouts/chicken-ada.webp';
 import cutUnda from '../assets/cutouts/chemmeen-unda.webp';
-// Stock photographs of the two places (not of us): Kochi's fishing nets, Wayanad's hills.
-import kochiPhoto from '../assets/places/kochi.webp';
-import wayanadPhoto from '../assets/places/wayanad.webp';
 
 /**
  * Page wording that is not menu, event or business data.
@@ -36,8 +33,9 @@ export const nav = [
 export const footer = {
   /** Closing line; <em> sets a word in italic. */
   line: 'Every bite tells a <em>Malabar</em> story.',
-  roots: 'Malabar snacks and tea. Based in Kochi, rooted in Wayanad, Kerala.',
+  place: 'Malabar snacks and tea from Kakkanad, Kochi.',
   photoNote: 'Some food photographs are stock images, shown until our own are ready.',
+  privacy: 'Privacy',
 };
 
 export const photos = {
@@ -46,24 +44,11 @@ export const photos = {
   stallEvening: { src: stallEvening, alt: 'A customer at the Chayapoothi stall in the evening' },
   stallDay: { src: stallDay, alt: 'The Chayapoothi stall during the day' },
   stallNight: { src: stallNight, alt: 'People gathered around the stall at night' },
-  kochi: {
-    src: kochiPhoto,
-    alt: 'Chinese fishing nets in silhouette against the evening sun, Kochi',
-    stock: true,
-    credit: { photographer: 'Sruthik Koneti', library: 'Pexels', url: 'https://www.pexels.com/photo/chinese-fishing-nets-at-sunset-in-kochi-india-40063712/' },
-  },
-  wayanad: {
-    src: wayanadPhoto,
-    alt: 'Misty ridges at sunset in the Wayanad hills',
-    stock: true,
-    credit: { photographer: 'Muhammed Shasal A V', library: 'Pexels', url: 'https://www.pexels.com/photo/sun-setting-on-horizon-in-mountains-landscape-16725257/' },
-  },
 } satisfies Record<string, Photo>;
 
 export const home = {
   hero: {
     kicker: 'Malabar snacks & tea',
-    places: 'Based in Kochi · Rooted in Wayanad',
     /** The tagline, one entry per line; <em> sets a word in italic. */
     titleLines: ['Every bite tells', 'a <em>Malabar</em> story'],
     text: 'Malabar snacks and hot teas. Pre-order them on WhatsApp, or find our stall at flea markets, exhibitions and food festivals around Kochi.',
@@ -131,14 +116,9 @@ export const home = {
     ],
   },
   story: {
-    eyebrow: 'Our roots',
-    title: 'Based in Kochi, <em>rooted in Wayanad</em>',
+    eyebrow: 'About us',
+    title: 'The people <em>behind the stall</em>',
     caption: 'The Chayapoothi team at the stall',
-    /** Two places, set like a map legend. Coordinates are the towns' own. */
-    places: [
-      { role: 'Based in', name: 'Kochi', coords: '9.9° N · 76.3° E', text: 'Our base, and the city where you will find our stall.' },
-      { role: 'Rooted in', name: 'Wayanad', coords: '11.6° N · 76.1° E', text: 'Our native place, in the hills of northern Kerala.' },
-    ],
   },
   events: {
     eyebrow: 'At the stall',
@@ -152,13 +132,8 @@ export const home = {
     intro: 'Tell us a little about your event. We’ll take it from there on WhatsApp.',
     goodFor: 'Flea markets, exhibitions, food festivals, school, college and corporate events',
   },
-  about: {
-    eyebrow: 'About us',
-    title: 'Based in Kochi, <em>rooted in Wayanad</em>',
-    caption: 'The Chayapoothi team at the stall',
-  },
   aboutText:
-    'Chayapoothi is a Malabar snacks and tea brand based in Kochi. Our native place is Wayanad, Kerala. You can meet us at flea markets, exhibitions and food festivals.',
+    'Chayapoothi is a Malabar snacks and tea brand from Kakkanad, Kochi. You can meet us at flea markets, exhibitions and food festivals.',
   aboutStory: {
     value: null,
     placeholder: '[Your story, in two or three sentences]',
@@ -187,6 +162,44 @@ export const orderCopy = {
     /** Snacks offered on the empty page, by menu id (snacks only). */
     starters: ['kallumakkaya', 'pathil', 'unnakkaya'],
   },
+};
+
+/**
+ * The privacy page: what the website does with what people type. It describes
+ * how the site is built (no accounts, cookies or analytics; storage only in the
+ * visitor's browser), so update it if that ever changes.
+ */
+export const privacyPage = {
+  eyebrow: 'Privacy',
+  title: 'Your details, <em>kept simple</em>',
+  intro: 'This website has no accounts, no cookies and no visitor tracking. Here is everything it does with what you type.',
+  sections: [
+    {
+      title: 'Your order',
+      text: 'The snacks you add are saved in this browser, on this device, so your order is still there when you move between pages or come back later. They are not sent anywhere until you send your order. Going back to the homepage after sending clears it.',
+    },
+    {
+      title: 'Your name and phone number',
+      text: 'Your name, phone number, date and notes on the order page are kept only in this browser tab, and are deleted when you close it. The website does not send them to us or to anyone else.',
+    },
+    {
+      title: 'When you press send',
+      text: 'The website opens WhatsApp with your message written out. Nothing is sent until you press send in WhatsApp. From then on it is a normal WhatsApp chat with us, and WhatsApp’s own privacy policy applies.',
+    },
+    {
+      title: 'Event enquiries',
+      text: 'The “Invite us” form works the same way. Nothing is stored, and the details leave the page only when you press send in WhatsApp.',
+    },
+    {
+      title: 'What we do with your message',
+      text: 'We use what you send us only to reply to you and to prepare your order, or to talk about your event.',
+    },
+    {
+      title: 'Other websites',
+      text: 'Links to WhatsApp and Instagram take you to those services, which have their own privacy policies.',
+    },
+  ],
+  questions: 'Questions about your details? Message us on WhatsApp.',
 };
 
 export const snacksPage = {
@@ -243,14 +256,9 @@ export const invitePage = {
 export const aboutPage = {
   eyebrow: 'About us',
   title: 'Every bite tells a <em>Malabar</em> story',
-  places: {
-    kochi: { label: 'Based in', name: 'Kochi', text: 'Our base. You can meet us at flea markets, exhibitions and food festivals around the city.' },
-    wayanad: { label: 'Rooted in', name: 'Wayanad', text: 'Our native place, in the hills of northern Kerala.' },
-  },
+  intro:
+    'Chayapoothi is a Malabar snacks and tea brand from Kakkanad, Kochi. You can meet us at flea markets, exhibitions and food festivals around the city.',
   storyTitle: 'Our <em>story</em>',
-  rootsTitle: ['Based in Kochi,', 'rooted in Wayanad'],
-  rootsText:
-    'Chayapoothi is a Malabar snacks and tea brand based in Kochi. Our native place is Wayanad, Kerala.',
   story: {
     value: null,
     placeholder: '[Your story: how Chayapoothi began, in your own words]',

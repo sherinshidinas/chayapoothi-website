@@ -7,8 +7,8 @@ import type { Pending } from './types';
 export const business = {
   name: 'Chayapoothi',
   tagline: 'Every Bite Tells a Malabar Story',
-  basedIn: 'Kochi, Kerala',
-  nativePlace: 'Wayanad, Kerala',
+  /** Where we are, as shown in the footer, the About page and link previews. */
+  basedIn: 'Kakkanad, Kochi',
 
   whatsapp: {
     /** Country code + number, digits only. Used for wa.me links. */

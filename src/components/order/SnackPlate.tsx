@@ -9,6 +9,8 @@
 
 export interface PlateCut {
   src: string;
+  /** 280w and 560w versions; pieces are drawn at most about 280px wide. */
+  srcSet: string;
   width: number;
   height: number;
   /** Cut from a stock photograph. */
@@ -67,6 +69,9 @@ function spots(n: number): Spot[] {
 /** A small, steady tilt per snack so the plate looks hand-laid. */
 const tilt = (id: string) => ([...id].reduce((h, c) => h + c.charCodeAt(0), 0) % 31) - 15;
 
+/** Rendered width of a cut-out on the order plate: small on phones, up to about 280px on wide screens. */
+export const CUT_SIZES = '(min-width: 1024px) 280px, 140px';
+
 export default function SnackPlate({ items, cuts, note, className }: Props) {
   const placed = spots(items.length);
   return (
@@ -86,7 +91,7 @@ export default function SnackPlate({ items, cuts, note, className }: Props) {
             {Array.from({ length: pieces }, (_, k) => (
               <span key={k} className={`snack-plate__piece snack-plate__piece--${k}`}>
                 {cut ? (
-                  <img src={cut.src} width={cut.width} height={cut.height} alt="" className="snack-plate__cut" />
+                  <img src={cut.src} srcSet={cut.srcSet} sizes={CUT_SIZES} width={cut.width} height={cut.height} alt="" className="snack-plate__cut" />
                 ) : (
                   <span className="snack-plate__token">{it.name.charAt(0)}</span>
                 )}

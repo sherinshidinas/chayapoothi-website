@@ -85,6 +85,8 @@
 .field-row { display: flex; flex-direction: column; gap: 28px; }
 .flow__notice { margin: -14px 0 0; font-size: 0.875rem; color: var(--color-ink-soft); }
 .flow__privacy { margin: 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--color-ink-soft); }
+.flow__privacy a { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.flow__privacy a:hover { color: var(--color-clay-ink); }
 
 /* Collection / delivery choices as selectable rows */
 .flow__how { margin: 0; padding: 0; border: 0; }

@@ -34,7 +34,6 @@ pending('src/data/business.ts', 'Delivery areas', business.delivery);
 pending('src/data/business.ts', 'What we need at events', business.stallNeeds);
 pending('src/data/content.ts', 'Homepage story', home.aboutStory);
 pending('src/data/content.ts', 'About page story', aboutPage.story);
-rows.push({ where: 'src/data/content.ts', what: 'Photos of Kochi and Wayanad', status: 'temporary', note: 'Stock image, labelled on the site' });
 
 for (const m of menu) {
   if (m.status !== 'confirmed') rows.push({ where: 'src/data/menu.ts', what: `${m.name}: description`, status: m.status, note: m.description });

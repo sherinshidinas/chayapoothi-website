@@ -1,8 +1,7 @@
 ---
 /**
  * Brand story on the homepage, as a bleed split: our own team photograph fills
- * the left half; beside it the story and the two places that make the brand,
- * Wayanad and Kochi, set side by side like the legend of a map.
+ * the left half; beside it who we are and our story, in our own words.
  */
 import { Image } from 'astro:assets';
 import { ArrowRight } from 'lucide-react';
@@ -27,18 +26,6 @@ import { home, photos } from '../../data/content';
       <p class="t-lead" data-reveal>{home.aboutText}</p>
       <p class:list={['story__own', { tbc: !home.aboutStory.value }]} data-reveal>{home.aboutStory.value ?? home.aboutStory.placeholder}</p>
 
-      <ol class="places" aria-label="Our two places" data-reveal="stagger">
-        {
-          home.story.places.map((p) => (
-            <li class="place">
-              <p class="t-label t-accent">{p.role}</p>
-              <p class="place__name">{p.name}</p>
-              <p class="place__coords">{p.coords}</p>
-              <p class="t-small t-soft">{p.text}</p>
-            </li>
-          ))
-        }
-      </ol>
       <a href="/about/" class="text-link">More about us <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
     </div>
   </div>
@@ -56,12 +43,7 @@ import { home, photos } from '../../data/content';
   }
   .story__text { padding-top: 36px; }
   .story__own { margin-top: 16px; }
-
-  /* Two places, side by side, each under a hairline. */
-  .places { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin: 40px 0 24px; padding: 0; }
-  .place { padding-top: 16px; border-top: 1px solid var(--line-strong); }
-  .place__name { margin-top: 8px; font: 400 clamp(2rem, 1.7rem + 1.2vw, 3rem)/1 var(--font-serif); }
-  .place__coords { margin: 6px 0 10px; font: italic 400 0.9375rem/1.2 var(--font-serif); color: var(--color-ink-soft); }
+  .story__text .text-link { margin-top: 32px; }
 
   @media (min-width: 768px) {
     .story__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
