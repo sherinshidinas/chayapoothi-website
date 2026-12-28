@@ -5,7 +5,8 @@
 //     (also inside the data handed to the order and invite forms);
 //   - "Sample date" labels on events (business.showSampleDates);
 //   - no domain yet: every page needs a canonical link and a full https://
-//     address for its link-preview image, which come from `site` in astro.config.mjs.
+//     address for its link-preview image, which come from `site` in astro.config.mjs;
+//   - the Netlify "hidden preview" header (noindex) still in netlify.toml.
 //
 // Draft text that reads like real text (the menu descriptions marked
 // 'temporary') cannot be seen here: the dev-only /content-check page lists it.
@@ -61,6 +62,12 @@ for (const file of htmlFiles(dist)) {
 
   if (!/<link rel="canonical" href="https:\/\//.test(raw)) add('No domain: set `site` in astro.config.mjs (canonical link missing)', page);
   if (!/<meta property="og:image" content="https:\/\//.test(raw)) add('No domain: link-preview image needs a full https:// address', page);
+}
+
+// The Netlify hidden-preview header keeps every page out of search engines.
+const netlify = path.resolve('netlify.toml');
+if (fs.existsSync(netlify) && /^\s*X-Robots-Tag\s*=\s*"noindex"/m.test(fs.readFileSync(netlify, 'utf8'))) {
+  add('Hidden from search engines: remove the "Hidden preview" header in netlify.toml', 'every page');
 }
 
 const pages = htmlFiles(dist).length;
