@@ -41,10 +41,10 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 /** Where each snack sits, as percentages of the plate. */
 function spots(n: number): Spot[] {
   if (n <= 0) return [];
-  if (n === 1) return [{ x: 50, y: 50, s: 58 }];
+  if (n === 1) return [{ x: 50, y: 50, s: 54 }];
   if (n <= 5) {
     const r = [0, 0, 17, 19, 20, 21][n]!;
-    const s = [0, 0, 40, 35, 31, 28][n]!;
+    const s = [0, 0, 36, 32, 29, 26][n]!;
     const start = n === 2 ? 200 : -90;
     return Array.from({ length: n }, (_, i) => {
       const a = rad(start + (360 / n) * i);

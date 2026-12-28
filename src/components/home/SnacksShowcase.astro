@@ -116,7 +116,7 @@ const first = items[0];
     display: flex; align-items: center; justify-content: center;
     background: var(--color-parchment); box-shadow: inset 0 0 0 1px var(--line-copper);
   }
-  .menu__dot :global(img) { width: 80%; height: 80%; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(42, 16, 14, 0.25)); }
+  .menu__dot :global(img) { width: 66%; height: 66%; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(42, 16, 14, 0.25)); }
   .menu__dot-letter { font: italic 400 1.75rem/1 var(--font-serif); color: var(--color-clay-ink); opacity: 0.7; }
   .menu__n { display: none; }
   .menu__text { grid-area: text; min-width: 0; }
@@ -162,15 +162,21 @@ const first = items[0];
     .plate__dish::before {
       content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed rgba(193, 112, 52, 0.35); pointer-events: none;
     }
+    /* The snack sits well inside the dashed ring (about half the plate), resting
+       on a soft contact shadow that shrinks a little as the snack floats up. */
     .plate__item {
-      position: absolute; inset: 12%; display: flex; align-items: center; justify-content: center;
+      position: absolute; inset: 23%; display: flex; align-items: center; justify-content: center;
       opacity: 0; scale: 0.86; rotate: -8deg;
       transition: opacity 0.5s var(--ease-out), scale 0.8s var(--ease-out), rotate 0.8s var(--ease-out);
     }
     .plate__item.is-active { opacity: 1; scale: 1; rotate: 0deg; }
     .plate__item :global(.plate__cut) {
-      width: 100%; height: 100%; object-fit: contain;
-      filter: drop-shadow(0 26px 22px rgba(42, 16, 14, 0.32)) drop-shadow(0 4px 6px rgba(42, 16, 14, 0.2));
+      position: relative; width: 100%; height: 100%; object-fit: contain;
+      filter: drop-shadow(0 12px 12px rgba(42, 16, 14, 0.26)) drop-shadow(0 3px 4px rgba(42, 16, 14, 0.18));
+    }
+    .plate__item:has(:global(.plate__cut))::before {
+      content: ""; position: absolute; left: 10%; right: 10%; top: 58%; height: 30%; border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(42, 16, 14, 0.22), rgba(42, 16, 14, 0.08) 60%, transparent);
     }
     .plate__empty { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--color-clay-ink); }
     .plate__letter { font: italic 400 clamp(4rem, 3rem + 3vw, 6.5rem)/1 var(--font-serif); opacity: 0.55; }
@@ -201,8 +207,10 @@ const first = items[0];
   }
   @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
     .plate__item.is-active :global(.plate__cut) { animation: plate-float 6.5s ease-in-out infinite; }
+    .plate__item.is-active::before { animation: plate-rest 6.5s ease-in-out infinite; }
   }
-  @keyframes plate-float { 50% { translate: 0 -12px; rotate: 2deg; } }
+  @keyframes plate-float { 50% { translate: 0 -10px; rotate: 2deg; } }
+  @keyframes plate-rest { 50% { scale: 0.86; opacity: 0.75; } }
 </style>
 
 <script>
